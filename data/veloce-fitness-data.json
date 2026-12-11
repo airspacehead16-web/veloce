@@ -1,6 +1,6 @@
 {
   "app": "VELOCE",
-  "updatedAt": "2026-12-11T06:54:14.997Z",
+  "updatedAt": "2026-12-11T08:39:38.209Z",
   "siteSettings": {
     "siteTitle": "VELOCE",
     "tagline": "WORKOUT, MEALS & SLEEP TRACKER",
@@ -11,8 +11,10 @@
     "tertiaryColor": "#BF00FF",
     "weeklyDistanceGoal": 0,
     "monthlyDistanceGoal": 0,
-    "dailyCalorieGoal": 0,
-    "dailySleepGoal": 0
+    "dailySleepGoal": 0,
+    "targetWeight": 0,
+    "weightUnit": "kg",
+    "dailyCalorieGoal": 0
   },
   "logs": [
     {
@@ -207,5 +209,6 @@
       "sleepQuality": 3,
       "sleepNotes": ""
     }
-  ]
+  ],
+  "weightLogs": []
 }
