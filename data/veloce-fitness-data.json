@@ -1,0 +1,21 @@
+{
+  "app": "VELOCE",
+  "updatedAt": "2026-12-11T06:29:14.324Z",
+  "siteSettings": {
+    "siteTitle": "VELOCE",
+    "tagline": "WORKOUT, MEALS & SLEEP TRACKER",
+    "athleteHandle": "",
+    "themeId": "solar-volt",
+    "primaryColor": "#FAFF00",
+    "secondaryColor": "#FF6B00",
+    "tertiaryColor": "#BF00FF",
+    "weeklyDistanceGoal": 0,
+    "monthlyDistanceGoal": 0,
+    "dailyCalorieGoal": 0,
+    "dailySleepGoal": 0
+  },
+  "logs": [],
+  "plans": [],
+  "readinessLogs": [],
+  "wellnessLogs": []
+}
