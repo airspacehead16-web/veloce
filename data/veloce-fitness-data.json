@@ -1,6 +1,6 @@
 {
   "app": "VELOCE",
-  "updatedAt": "2026-12-11T06:29:14.324Z",
+  "updatedAt": "2026-12-11T06:39:53.307Z",
   "siteSettings": {
     "siteTitle": "VELOCE",
     "tagline": "WORKOUT, MEALS & SLEEP TRACKER",
@@ -17,5 +17,110 @@
   "logs": [],
   "plans": [],
   "readinessLogs": [],
-  "wellnessLogs": []
+  "wellnessLogs": [
+    {
+      "date": "2026-12-11",
+      "bedTime": "",
+      "wakeTime": "",
+      "sleepHours": 7.5,
+      "sleepQuality": 3,
+      "sleepNotes": ""
+    },
+    {
+      "date": "2026-12-10",
+      "bedTime": "",
+      "wakeTime": "",
+      "sleepHours": 6.5,
+      "sleepQuality": 4,
+      "sleepNotes": ""
+    },
+    {
+      "date": "2026-12-09",
+      "bedTime": "",
+      "wakeTime": "",
+      "sleepHours": 5,
+      "sleepQuality": 3,
+      "sleepNotes": ""
+    },
+    {
+      "date": "2026-12-08",
+      "bedTime": "",
+      "wakeTime": "",
+      "sleepHours": 6,
+      "sleepQuality": 4,
+      "sleepNotes": ""
+    },
+    {
+      "date": "2026-12-07",
+      "bedTime": "",
+      "wakeTime": "",
+      "sleepHours": 6,
+      "sleepQuality": 4,
+      "sleepNotes": ""
+    },
+    {
+      "date": "2026-12-06",
+      "bedTime": "",
+      "wakeTime": "",
+      "sleepHours": 6,
+      "sleepQuality": 4,
+      "sleepNotes": ""
+    },
+    {
+      "date": "2026-12-05",
+      "bedTime": "",
+      "wakeTime": "",
+      "sleepHours": 6,
+      "sleepQuality": 4,
+      "sleepNotes": ""
+    },
+    {
+      "date": "2026-12-04",
+      "bedTime": "",
+      "wakeTime": "",
+      "sleepHours": 6,
+      "sleepQuality": 4,
+      "sleepNotes": ""
+    },
+    {
+      "date": "2026-12-02",
+      "bedTime": "",
+      "wakeTime": "",
+      "sleepHours": 5,
+      "sleepQuality": 3,
+      "sleepNotes": ""
+    },
+    {
+      "date": "2026-11-28",
+      "bedTime": "",
+      "wakeTime": "",
+      "sleepHours": 7,
+      "sleepQuality": 4,
+      "sleepNotes": ""
+    },
+    {
+      "date": "2026-11-22",
+      "bedTime": "",
+      "wakeTime": "",
+      "sleepHours": 5,
+      "sleepQuality": 3,
+      "sleepNotes": ""
+    },
+    {
+      "date": "2026-11-17",
+      "bedTime": "",
+      "wakeTime": "",
+      "sleepHours": 6.25,
+      "sleepQuality": 3,
+      "sleepNotes": ""
+    },
+    {
+      "date": "2026-11-11",
+      "bedTime": "",
+      "wakeTime": "",
+      "sleepHours": 5,
+      "sleepQuality": 3,
+      "sleepNotes": ""
+    }
+  ]
 }
