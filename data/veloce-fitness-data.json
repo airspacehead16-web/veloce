@@ -1,6 +1,6 @@
 {
   "app": "VELOCE",
-  "updatedAt": "2026-12-11T06:42:18.473Z",
+  "updatedAt": "2026-12-11T06:49:30.285Z",
   "siteSettings": {
     "siteTitle": "VELOCE",
     "tagline": "WORKOUT, MEALS & SLEEP TRACKER",
@@ -14,22 +14,93 @@
     "dailyCalorieGoal": 0,
     "dailySleepGoal": 0
   },
-  "logs": [],
-  "plans": [
+  "logs": [
     {
-      "id": "plan_1796971322752_a7zj",
-      "date": "2026-12-11",
-      "category": "tempo",
-      "title": "6km evening run",
-      "plannedDistance": 6,
-      "plannedDuration": 38,
-      "targetPace": "6:15",
-      "warmUp": "",
-      "mainWorkout": "",
-      "coolDown": "",
-      "completed": false
+      "id": "log_1796971766965_0a3x",
+      "date": "2026-11-19",
+      "category": "easy",
+      "title": "Evening run",
+      "distanceKm": 2.43,
+      "durationMin": 15,
+      "avgPace": "6:10",
+      "elevationGain": 0,
+      "avgHr": 173,
+      "rpe": 6,
+      "vo2Max": 52,
+      "notes": ""
+    },
+    {
+      "id": "log_1796971679213_xrw5",
+      "date": "2026-11-17",
+      "category": "easy",
+      "title": "Evening run",
+      "distanceKm": 2.02,
+      "durationMin": 12,
+      "avgPace": "5:56",
+      "elevationGain": 0,
+      "avgHr": 181,
+      "rpe": 6,
+      "vo2Max": 52,
+      "notes": ""
+    },
+    {
+      "id": "log_1796971649731_z5xv",
+      "date": "2026-11-16",
+      "category": "long",
+      "title": "Evening run",
+      "distanceKm": 5.02,
+      "durationMin": 29,
+      "avgPace": "5:47",
+      "elevationGain": 0,
+      "avgHr": 186,
+      "rpe": 6,
+      "vo2Max": 53,
+      "notes": ""
+    },
+    {
+      "id": "log_1796971590425_nf7a",
+      "date": "2026-11-15",
+      "category": "long",
+      "title": "Evening run",
+      "distanceKm": 5.12,
+      "durationMin": 32,
+      "avgPace": "6:15",
+      "elevationGain": 0,
+      "avgHr": 183,
+      "rpe": 6,
+      "vo2Max": 53,
+      "notes": ""
+    },
+    {
+      "id": "log_1796971557746_0ri4",
+      "date": "2026-11-14",
+      "category": "easy",
+      "title": "Evening run",
+      "distanceKm": 1,
+      "durationMin": 6,
+      "avgPace": "6:00",
+      "elevationGain": 0,
+      "avgHr": 148,
+      "rpe": 4,
+      "vo2Max": 53,
+      "notes": ""
+    },
+    {
+      "id": "log_1796971513282_3723",
+      "date": "2026-11-12",
+      "category": "easy",
+      "title": "Evening run",
+      "distanceKm": 3.01,
+      "durationMin": 20.5,
+      "avgPace": "6:49",
+      "elevationGain": 0,
+      "avgHr": 186,
+      "rpe": 6,
+      "vo2Max": 54,
+      "notes": ""
     }
   ],
+  "plans": [],
   "readinessLogs": [],
   "wellnessLogs": [
     {
