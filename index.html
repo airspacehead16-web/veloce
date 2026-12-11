@@ -1,0 +1,3181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELOCE — Personal Workout, Nutrition & Sleep Tracker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --neon-primary: #FAFF00;
+      --neon-secondary: #FF6B00;
+      --neon-tertiary: #BF00FF;
+    }
+    body {
+      background-color: #06050A;
+      color: #F4F4F5;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-display { font-family: 'Barlow Condensed', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #06050A; }
+    ::-webkit-scrollbar-thumb { background: #27223B; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--neon-secondary); }
+
+    @keyframes pulseLine {
+      0% { width: 0%; opacity: 0; }
+      100% { width: 100%; opacity: 1; }
+    }
+    .intro-line-anim {
+      animation: pulseLine 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-[#FAFF00] selection:text-black">
+
+  <!-- OPENING SEQUENCE OVERLAY -->
+  <div id="opening-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#06050A] overflow-hidden transition-opacity duration-500">
+    <div class="absolute inset-0 opacity-20 pointer-events-none"
+      style="background-image: linear-gradient(to right, rgba(250, 255, 0, 0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(191, 0, 255, 0.14) 1px, transparent 1px); background-size: 48px 48px;">
+    </div>
+    <div class="absolute w-[32rem] h-[32rem] rounded-full blur-[130px] pointer-events-none opacity-25"
+      style="background: radial-gradient(circle, #FAFF00 0%, #FF6B00 45%, #BF00FF 80%, transparent 100%);">
+    </div>
+    <div id="intro-flash" class="absolute inset-0 bg-gradient-to-r from-[#FAFF00]/25 via-[#FF6B00]/25 to-[#BF00FF]/25 pointer-events-none opacity-0 transition-opacity duration-200"></div>
+
+    <div class="relative z-10 flex flex-col items-center px-6 w-full max-w-4xl">
+      <div id="intro-sub-row" class="flex items-center gap-3 mb-4 opacity-0 translate-y-3 transition-all duration-500">
+        <span class="h-[2px] w-8 bg-[#FAFF00]"></span>
+        <span id="intro-subtitle-text" class="text-[11px] font-mono tracking-[0.35em] text-[#FAFF00] uppercase">WORKOUT, MEALS &amp; SLEEP TRACKER</span>
+        <span class="h-[2px] w-8 bg-[#BF00FF]"></span>
+      </div>
+
+      <div class="relative overflow-hidden py-2">
+        <h1 id="intro-title-text"
+          class="font-display text-6xl sm:text-8xl md:text-9xl font-black tracking-[0.14em] text-transparent bg-clip-text bg-gradient-to-r from-[#FAFF00] via-[#FF6B00] to-[#BF00FF] select-none opacity-0 translate-y-8 scale-95 transition-all duration-700 ease-out"
+          style="text-shadow: 0 0 40px rgba(255, 107, 0, 0.35);">
+          VELOCE
+        </h1>
+      </div>
+
+      <div class="w-full max-w-lg h-[3px] bg-white/10 relative overflow-hidden mt-3 rounded-full">
+        <div id="intro-laser-bar" class="h-full w-0 bg-gradient-to-r from-[#FAFF00] via-[#FF6B00] to-[#BF00FF] transition-all duration-700 ease-out"></div>
+      </div>
+    </div>
+
+    <button onclick="dismissIntro()" class="absolute bottom-8 right-8 z-20 px-4 py-2 text-xs font-mono tracking-widest uppercase text-zinc-300 hover:text-[#FAFF00] border border-white/15 hover:border-[#FAFF00]/60 rounded-lg bg-black/60 backdrop-blur transition">
+      Skip Intro →
+    </button>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-mono bg-[#0F0C1C]/95 border-[#FAFF00]/60 text-[#FAFF00]">
+    <span id="toast-message">Saved.</span>
+  </div>
+
+  <!-- MOBILE HEADER -->
+  <header class="lg:hidden sticky top-0 z-30 bg-[#08060F]/95 backdrop-blur-md border-b border-white/10 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div id="mobile-brand-bar" class="w-2.5 h-6 rounded-sm" style="background: linear-gradient(180deg, #FAFF00, #FF6B00, #BF00FF);"></div>
+      <span id="mobile-brand-title" class="font-display text-2xl font-black tracking-wider text-white">VELOCE</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openSiteEditor()" class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs font-mono text-zinc-200 flex items-center gap-1.5">
+        <i data-lucide="sliders" class="w-3.5 h-3.5 text-[#FAFF00]"></i>
+        <span>Edit</span>
+      </button>
+      <button onclick="toggleMobileMenu()" class="p-2 rounded-lg bg-white/5 text-zinc-200 hover:bg-white/10" aria-label="Toggle Menu">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#090711] border-r border-white/[0.08] flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:static lg:translate-x-0">
+    <div>
+      <!-- Brand Logo -->
+      <div class="p-6 border-b border-white/[0.08] hidden lg:block">
+        <div class="flex items-center gap-2.5">
+          <div id="sidebar-brand-bar" class="w-1.5 h-8 rounded-full" style="background: linear-gradient(180deg, #FAFF00, #FF6B00, #BF00FF); box-shadow: 0 0 14px rgba(250, 255, 0, 0.5);"></div>
+          <div>
+            <h1 id="sidebar-brand-title" class="font-display text-3xl font-black tracking-[0.12em] text-white leading-none">VELOCE</h1>
+            <p id="sidebar-brand-tagline" class="text-[10px] font-mono tracking-[0.16em] text-zinc-400 mt-1 uppercase">WORKOUT, MEALS &amp; SLEEP TRACKER</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nav Links -->
+      <nav id="sidebar-nav" class="p-3 space-y-1 overflow-y-auto max-h-[calc(100vh-200px)]">
+        <!-- Rendered by JS -->
+      </nav>
+    </div>
+
+    <!-- Bottom GitHub Sync & Storage Status -->
+    <div class="p-4 border-t border-white/[0.08] space-y-2.5">
+      <button onclick="handleSidebarGithubClick()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#0F0C1B] hover:bg-white/[0.07] border border-white/10 text-[11px] font-mono transition">
+        <span class="flex items-center gap-1.5 text-zinc-200 truncate">
+          <i data-lucide="github" class="w-3.5 h-3.5 text-[#FAFF00] shrink-0"></i>
+          <span id="sidebar-gh-label" class="truncate">Connect GitHub</span>
+        </span>
+        <span id="sidebar-gh-dot" class="w-2 h-2 rounded-full shrink-0 bg-zinc-600"></span>
+      </button>
+
+      <div class="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.08] text-xs">
+        <span class="flex items-center gap-2 text-zinc-300 truncate">
+          <i data-lucide="user" class="w-3.5 h-3.5 text-[#BF00FF]"></i>
+          <span id="sidebar-athlete-handle" class="truncate">Blank Slate</span>
+        </span>
+        <span class="text-[10px] font-mono uppercase text-[#FF6B00]">Saved</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 min-w-0 flex flex-col">
+    <!-- Top Utility Bar -->
+    <div class="hidden lg:flex items-center justify-between px-8 py-3 border-b border-white/[0.07] bg-[#08060F]/80 backdrop-blur-md sticky top-0 z-20">
+      <div class="flex items-center gap-4 text-[11px] font-mono text-zinc-400">
+        <span class="flex items-center gap-1.5">
+          <i data-lucide="database" class="w-3.5 h-3.5 text-[#FAFF00]"></i>
+          <span>LOCAL STORAGE: ACTIVE</span>
+        </span>
+        <span id="topbar-gh-repo" class="hidden items-center gap-1.5">
+          <i data-lucide="github" class="w-3.5 h-3.5 text-[#BF00FF]"></i>
+          <span id="topbar-gh-repo-text"></span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="topbar-sync-btn" onclick="pushToGitHub()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-zinc-200 transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span id="topbar-sync-text">Sync GitHub</span>
+        </button>
+        <button id="topbar-edit-btn" onclick="openSiteEditor()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-black text-xs font-mono font-bold transition shadow-lg" style="background: linear-gradient(90deg, #FAFF00, #FF6B00);">
+          <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+          <span>EDIT SITE</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Dynamic View Container -->
+    <div id="main-view-container" class="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+      <!-- Rendered dynamically by JS -->
+    </div>
+  </main>
+
+  <!-- MODAL / DRAWER OVERLAY ROOT -->
+  <div id="modal-root"></div>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    // =========================================================================
+    // CONSTANTS & THEME PRESETS
+    // =========================================================================
+    const STORAGE_KEY = 'veloce_neon_html_state_v1';
+    const GITHUB_CFG_KEY = 'veloce_neon_html_github_v1';
+
+    const NEON_THEME_PRESETS = [
+      { id: 'solar-volt', name: 'Solar Volt (Yellow / Orange / Purple)', primary: '#FAFF00', secondary: '#FF6B00', tertiary: '#BF00FF' },
+      { id: 'hyper-sunset', name: 'Hyper Sunset (Orange / Pink / Yellow)', primary: '#FF6B00', secondary: '#FF007F', tertiary: '#FAFF00' },
+      { id: 'ultraviolet', name: 'Ultraviolet (Purple / Yellow / Lime)', primary: '#BF00FF', secondary: '#FAFF00', tertiary: '#39FF14' },
+      { id: 'acid-lime', name: 'Acid Pulse (Volt Lime / Orange / Purple)', primary: '#39FF14', secondary: '#FF6B00', tertiary: '#BF00FF' }
+    ];
+
+    const WORKOUT_CATEGORIES = {
+      tempo: { label: 'Tempo / Interval / VO₂', color: '#FF007F', bg: 'rgba(255, 0, 127, 0.16)', border: 'rgba(255, 0, 127, 0.48)', badgeText: '#FF5CA8' },
+      long: { label: 'Long Run', color: '#FAFF00', bg: 'rgba(250, 255, 0, 0.14)', border: 'rgba(250, 255, 0, 0.45)', badgeText: '#FAFF00' },
+      easy: { label: 'Easy Run', color: '#39FF14', bg: 'rgba(57, 255, 20, 0.14)', border: 'rgba(57, 255, 20, 0.45)', badgeText: '#7AFF61' },
+      strength: { label: 'Strength', color: '#FF6B00', bg: 'rgba(255, 107, 0, 0.16)', border: 'rgba(255, 107, 0, 0.48)', badgeText: '#FF9E57' },
+      cycling: { label: 'Cycling / Brick', color: '#BF00FF', bg: 'rgba(191, 0, 255, 0.16)', border: 'rgba(191, 0, 255, 0.48)', badgeText: '#DA70FF' },
+      rest: { label: 'Rest / Recovery', color: '#71717A', bg: 'rgba(113, 113, 122, 0.16)', border: 'rgba(113, 113, 122, 0.42)', badgeText: '#A1A1AA' }
+    };
+
+    const MEAL_SLOTS = [
+      { id: 'breakfast', label: 'Breakfast', icon: 'sun', accent: '#FAFF00', placeholder: 'e.g. Oats, eggs, banana...' },
+      { id: 'morningSnack', label: 'Morning Snack', icon: 'coffee', accent: '#FF6B00', placeholder: 'e.g. Yogurt, almonds, fruit...' },
+      { id: 'eveningSnack', label: 'Evening Snack', icon: 'zap', accent: '#BF00FF', placeholder: 'e.g. Smoothie, toast, shake...' },
+      { id: 'dinner', label: 'Dinner', icon: 'moon', accent: '#FF007F', placeholder: 'e.g. Rice, grilled protein, veggies...' }
+    ];
+
+    const STRENGTH_TEMPLATES = {
+      lower: {
+        name: 'Lower Body Power',
+        exercises: [
+          { name: 'Barbell Back Squat', sets: 4, reps: '6', weight: '', rest: '120s' },
+          { name: 'Romanian Deadlift', sets: 3, reps: '8', weight: '', rest: '90s' },
+          { name: 'Bulgarian Split Squat', sets: 3, reps: '8/leg', weight: '', rest: '90s' },
+          { name: 'Standing Calf Raises', sets: 4, reps: '15', weight: '', rest: '60s' }
+        ]
+      },
+      upper: {
+        name: 'Upper Body Strength',
+        exercises: [
+          { name: 'Pull-Ups', sets: 4, reps: '8', weight: '', rest: '90s' },
+          { name: 'Dumbbell Bench Press', sets: 4, reps: '10', weight: '', rest: '90s' },
+          { name: 'Single-Arm Dumbbell Row', sets: 3, reps: '10/side', weight: '', rest: '60s' },
+          { name: 'Overhead Dumbbell Press', sets: 3, reps: '10', weight: '', rest: '75s' }
+        ]
+      },
+      core: {
+        name: 'Core Stability',
+        exercises: [
+          { name: 'Weighted Plank Hold', sets: 3, reps: '60s', weight: '', rest: '45s' },
+          { name: 'Hanging Knee / Leg Raises', sets: 3, reps: '12', weight: '', rest: '45s' },
+          { name: 'Dead Bugs', sets: 3, reps: '12/side', weight: '', rest: '30s' },
+          { name: 'Side Plank with Hip Dip', sets: 3, reps: '15/side', weight: '', rest: '30s' }
+        ]
+      }
+    };
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', icon: 'activity' },
+      { id: 'planner', label: 'Workout Planner', icon: 'calendar' },
+      { id: 'log', label: 'Log Run', icon: 'plus-circle' },
+      { id: 'cycling', label: 'Cycling', icon: 'bike' },
+      { id: 'strength', label: 'Strength', icon: 'dumbbell' },
+      { id: 'meals', label: 'Meals', icon: 'utensils' },
+      { id: 'sleep', label: 'Sleep Log', icon: 'bed-double' },
+      { id: 'analytics', label: 'Run Analytics', icon: 'trending-up' },
+      { id: 'intervals', label: 'Intervals & VO₂', icon: 'zap' },
+      { id: 'reports', label: 'Monthly Reports', icon: 'file-text' },
+      { id: 'settings', label: 'GitHub & Settings', icon: 'settings' }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      siteTitle: 'VELOCE',
+      tagline: 'WORKOUT, MEALS & SLEEP TRACKER',
+      athleteHandle: '',
+      themeId: 'solar-volt',
+      primaryColor: '#FAFF00',
+      secondaryColor: '#FF6B00',
+      tertiaryColor: '#BF00FF',
+      weeklyDistanceGoal: 0,
+      monthlyDistanceGoal: 0,
+      dailyCalorieGoal: 0,
+      dailySleepGoal: 0
+    };
+
+    // =========================================================================
+    // APPLICATION STATE (PURE BLANK SLATE BY DEFAULT)
+    // =========================================================================
+    let appState = {
+      activeTab: 'dashboard',
+      mobileMenuOpen: false,
+      plannerViewMode: 'calendar',
+      plannerMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+      plannerSelectedDate: getTodayISO(),
+      mealsDate: getTodayISO(),
+      sleepDate: getTodayISO(),
+      analyticsRangeDays: 30,
+      reportMonth: getTodayISO().slice(0, 7),
+      editingRunId: null,
+      strengthDraft: {
+        template: 'lower',
+        date: getTodayISO(),
+        title: STRENGTH_TEMPLATES.lower.name,
+        exercises: JSON.parse(JSON.stringify(STRENGTH_TEMPLATES.lower.exercises))
+      },
+      intervalDraft: {
+        preset: 'norwegian',
+        date: getTodayISO(),
+        title: 'Norwegian 4×4 Intervals',
+        recovery: '3:00 active jog',
+        totalKm: '',
+        reps: [
+          { rep: 1, target: '4:00 @ 90-95% HRmax', pace: '', hr: '', rpe: 9 },
+          { rep: 2, target: '4:00 @ 90-95% HRmax', pace: '', hr: '', rpe: 9 },
+          { rep: 3, target: '4:00 @ 90-95% HRmax', pace: '', hr: '', rpe: 9 },
+          { rep: 4, target: '4:00 @ 90-95% HRmax', pace: '', hr: '', rpe: 9 }
+        ]
+      },
+      // Persisted Collections (Blank Slate)
+      logs: [],
+      plans: [],
+      readinessLogs: [],
+      wellnessLogs: [],
+      siteSettings: { ...DEFAULT_SETTINGS },
+      githubConfig: {
+        owner: '',
+        repo: '',
+        branch: 'main',
+        filePath: 'data/veloce-fitness-data.json',
+        token: '',
+        autoSync: false,
+        lastSyncedAt: null
+      },
+      githubSyncStatus: 'idle'
+    };
+
+    // =========================================================================
+    // STORAGE & UTILITY HELPERS
+    // =========================================================================
+    function getTodayISO() {
+      const d = new Date();
+      const tzOffset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - tzOffset).toISOString().split('T')[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatPace(secondsPerKm) {
+      if (!secondsPerKm || !isFinite(secondsPerKm) || secondsPerKm <= 0) return '--:--';
+      const mins = Math.floor(secondsPerKm / 60);
+      const secs = Math.round(secondsPerKm % 60);
+      return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function parsePaceToSeconds(paceStr) {
+      if (!paceStr) return 0;
+      const parts = String(paceStr).trim().split(':');
+      if (parts.length !== 2) return 0;
+      const m = parseInt(parts[0], 10);
+      const s = parseInt(parts[1], 10);
+      if (isNaN(m) || isNaN(s)) return 0;
+      return m * 60 + s;
+    }
+
+    function formatDurationMinutes(totalMins) {
+      if (!totalMins || totalMins <= 0) return '0m';
+      const h = Math.floor(totalMins / 60);
+      const m = Math.round(totalMins % 60);
+      return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function calculateSleepHours(bedTime, wakeTime) {
+      if (!bedTime || !wakeTime) return 0;
+      const [bh, bm] = bedTime.split(':').map(Number);
+      const [wh, wm] = wakeTime.split(':').map(Number);
+      if (isNaN(bh) || isNaN(bm) || isNaN(wh) || isNaN(wm)) return 0;
+      let startMins = bh * 60 + bm;
+      let endMins = wh * 60 + wm;
+      if (endMins <= startMins) endMins += 24 * 60;
+      return Number(((endMins - startMins) / 60).toFixed(2));
+    }
+
+    function formatHoursToHm(hoursFloat) {
+      const h = Number(hoursFloat) || 0;
+      if (h <= 0) return '0h 0m';
+      const hrs = Math.floor(h);
+      const mins = Math.round((h - hrs) * 60);
+      return `${hrs}h ${mins}m`;
+    }
+
+    function getStartOfWeekISO(dateStr) {
+      const d = new Date(dateStr + 'T12:00:00');
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      const monday = new Date(d.setDate(diff));
+      return monday.toISOString().split('T')[0];
+    }
+
+    function computeReadinessStatus(entry) {
+      if (!entry) {
+        return {
+          label: 'NOT LOGGED',
+          color: '#71717A',
+          advice: 'Log your sleep and recovery status to monitor readiness.'
+        };
+      }
+      const hasPain = entry.pain && entry.pain !== 'none';
+      const severePain = entry.pain === 'severe';
+      const lowSleep = Number(entry.sleep) < 6;
+      const highSoreness = Number(entry.soreness) >= 8;
+      const lowEnergy = Number(entry.energy) <= 3;
+
+      if (severePain || (hasPain && highSoreness) || (lowSleep && lowEnergy)) {
+        return {
+          label: 'REST ADVISED',
+          color: '#FF007F',
+          advice: 'Elevated fatigue or pain detected. Prioritize rest, hydration, and consult a coach or qualified adult before hard training.'
+        };
+      }
+      if (hasPain || Number(entry.sleep) < 7 || Number(entry.soreness) >= 6 || Number(entry.energy) <= 5) {
+        return {
+          label: 'EASY / MODERATE',
+          color: '#FF6B00',
+          advice: 'Mild fatigue or soreness noted. Keep today easy and stop immediately if discomfort increases.'
+        };
+      }
+      return {
+        label: 'READY TO TRAIN',
+        color: '#FAFF00',
+        advice: 'Recovery markers look solid. Proceed with your planned session.'
+      };
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast-container');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-mono ${
+        isError
+          ? 'bg-[#1F0714]/95 border-[#FF007F]/60 text-[#FF85C0]'
+          : 'bg-[#0F0C1C]/95 border-[#FAFF00]/60 text-[#FAFF00]'
+      }`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 3400);
+    }
+
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+          appState.plans = Array.isArray(parsed.plans) ? parsed.plans : [];
+          appState.readinessLogs = Array.isArray(parsed.readinessLogs) ? parsed.readinessLogs : [];
+          appState.wellnessLogs = Array.isArray(parsed.wellnessLogs) ? parsed.wellnessLogs : [];
+          appState.siteSettings = { ...DEFAULT_SETTINGS, ...(parsed.siteSettings || {}) };
+        }
+        const ghRaw = localStorage.getItem(GITHUB_CFG_KEY);
+        if (ghRaw) {
+          appState.githubConfig = { ...appState.githubConfig, ...JSON.parse(ghRaw) };
+        }
+      } catch (e) {
+        console.error('Failed to load saved data:', e);
+      }
+    }
+
+    function persistState(triggerAutoSync = true) {
+      try {
+        const payload = {
+          logs: appState.logs,
+          plans: appState.plans,
+          readinessLogs: appState.readinessLogs,
+          wellnessLogs: appState.wellnessLogs,
+          siteSettings: appState.siteSettings
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        localStorage.setItem(GITHUB_CFG_KEY, JSON.stringify(appState.githubConfig));
+      } catch (e) {
+        console.error('Failed to save data:', e);
+      }
+      applyBrandingAndChrome();
+      if (
+        triggerAutoSync &&
+        appState.githubConfig.autoSync &&
+        appState.githubConfig.owner &&
+        appState.githubConfig.repo &&
+        appState.githubConfig.token
+      ) {
+        pushToGitHub(true);
+      }
+    }
+
+    // =========================================================================
+    // GITHUB REPOSITORY SYNC ENGINE
+    // =========================================================================
+    async function pushToGitHub(silent = false) {
+      const { owner, repo, branch, filePath, token } = appState.githubConfig;
+      if (!owner || !repo || !token) {
+        if (!silent) showToast('Configure GitHub Owner, Repo & Token in Settings first.', true);
+        return;
+      }
+
+      appState.githubSyncStatus = 'syncing';
+      applyBrandingAndChrome();
+
+      try {
+        const cleanPath = (filePath || 'data/veloce-fitness-data.json').replace(/^\/+/, '');
+        const apiUrl = `https://api.github.com/repos/${owner.trim()}/${repo.trim()}/contents/${cleanPath}`;
+
+        let existingSha = null;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch || 'main')}`, {
+          headers: {
+            Authorization: `Bearer ${token.trim()}`,
+            Accept: 'application/vnd.github+json'
+          }
+        });
+        if (getRes.ok) {
+          const existingJson = await getRes.json();
+          existingSha = existingJson.sha;
+        }
+
+        const snapshot = {
+          app: appState.siteSettings.siteTitle || 'VELOCE',
+          updatedAt: new Date().toISOString(),
+          siteSettings: appState.siteSettings,
+          logs: appState.logs,
+          plans: appState.plans,
+          readinessLogs: appState.readinessLogs,
+          wellnessLogs: appState.wellnessLogs
+        };
+
+        const encodedContent = btoa(unescape(encodeURIComponent(JSON.stringify(snapshot, null, 2))));
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token.trim()}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: `Sync ${appState.siteSettings.siteTitle || 'VELOCE'} data (${new Date().toLocaleDateString()})`,
+            content: encodedContent,
+            branch: branch || 'main',
+            ...(existingSha ? { sha: existingSha } : {})
+          })
+        });
+
+        if (!putRes.ok) {
+          const errData = await putRes.json().catch(() => ({}));
+          throw new Error(errData.message || `GitHub HTTP ${putRes.status}`);
+        }
+
+        appState.githubConfig.lastSyncedAt = new Date().toISOString();
+        appState.githubSyncStatus = 'synced';
+        localStorage.setItem(GITHUB_CFG_KEY, JSON.stringify(appState.githubConfig));
+        applyBrandingAndChrome();
+        if (!silent) showToast(`Synced to GitHub (${owner}/${repo})`);
+      } catch (err) {
+        console.error(err);
+        appState.githubSyncStatus = 'error';
+        applyBrandingAndChrome();
+        if (!silent) showToast(`GitHub sync failed: ${err.message}`, true);
+      }
+    }
+
+    async function pullFromGitHub() {
+      const { owner, repo, branch, filePath, token } = appState.githubConfig;
+      if (!owner || !repo || !token) {
+        showToast('Configure GitHub Owner, Repo & Token first.', true);
+        return;
+      }
+
+      appState.githubSyncStatus = 'syncing';
+      applyBrandingAndChrome();
+
+      try {
+        const cleanPath = (filePath || 'data/veloce-fitness-data.json').replace(/^\/+/, '');
+        const apiUrl = `https://api.github.com/repos/${owner.trim()}/${repo.trim()}/contents/${cleanPath}?ref=${encodeURIComponent(branch || 'main')}`;
+
+        const res = await fetch(apiUrl, {
+          headers: {
+            Authorization: `Bearer ${token.trim()}`,
+            Accept: 'application/vnd.github+json'
+          }
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.message || `GitHub HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const decodedStr = decodeURIComponent(escape(atob((data.content || '').replace(/\n/g, ''))));
+        const parsed = JSON.parse(decodedStr);
+
+        if (parsed.siteSettings) appState.siteSettings = { ...DEFAULT_SETTINGS, ...parsed.siteSettings };
+        if (Array.isArray(parsed.logs)) appState.logs = parsed.logs;
+        if (Array.isArray(parsed.plans)) appState.plans = parsed.plans;
+        if (Array.isArray(parsed.readinessLogs)) appState.readinessLogs = parsed.readinessLogs;
+        if (Array.isArray(parsed.wellnessLogs)) appState.wellnessLogs = parsed.wellnessLogs;
+
+        appState.githubConfig.lastSyncedAt = new Date().toISOString();
+        appState.githubSyncStatus = 'synced';
+        persistState(false);
+        renderApp();
+        showToast(`Pulled data from GitHub (${owner}/${repo})`);
+      } catch (err) {
+        console.error(err);
+        appState.githubSyncStatus = 'error';
+        applyBrandingAndChrome();
+        showToast(`GitHub pull failed: ${err.message}`, true);
+      }
+    }
+
+    // =========================================================================
+    // OPENING ANIMATION SEQUENCE
+    // =========================================================================
+    function playIntroSequence(force = false) {
+      const overlay = document.getElementById('opening-overlay');
+      if (!force && sessionStorage.getItem('veloce_html_intro_seen')) {
+        overlay.classList.add('hidden');
+        return;
+      }
+      overlay.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+
+      const subRow = document.getElementById('intro-sub-row');
+      const titleEl = document.getElementById('intro-title-text');
+      const laserBar = document.getElementById('intro-laser-bar');
+      const flashEl = document.getElementById('intro-flash');
+
+      document.getElementById('intro-title-text').textContent = appState.siteSettings.siteTitle || 'VELOCE';
+      document.getElementById('intro-subtitle-text').textContent = appState.siteSettings.tagline || 'WORKOUT, MEALS & SLEEP TRACKER';
+
+      subRow.classList.add('opacity-0', 'translate-y-3');
+      titleEl.classList.add('opacity-0', 'translate-y-8', 'scale-95');
+      laserBar.style.width = '0%';
+
+      setTimeout(() => { laserBar.style.width = '100%'; }, 150);
+      setTimeout(() => {
+        subRow.classList.remove('opacity-0', 'translate-y-3');
+        titleEl.classList.remove('opacity-0', 'translate-y-8', 'scale-95');
+      }, 550);
+      setTimeout(() => {
+        flashEl.classList.remove('opacity-0');
+        setTimeout(() => flashEl.classList.add('opacity-0'), 220);
+      }, 1350);
+      setTimeout(() => {
+        dismissIntro();
+      }, 3100);
+    }
+
+    function dismissIntro() {
+      const overlay = document.getElementById('opening-overlay');
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => overlay.classList.add('hidden'), 500);
+      sessionStorage.setItem('veloce_html_intro_seen', '1');
+    }
+
+    // =========================================================================
+    // METRICS ENGINE (COMPUTES FROM USER ENTRIES ONLY)
+    // =========================================================================
+    function computeMetrics() {
+      const todayStr = getTodayISO();
+      const weekStart = getStartOfWeekISO(todayStr);
+      const currentMonthPrefix = todayStr.slice(0, 7);
+
+      const runCategories = ['easy', 'tempo', 'long', 'intervals'];
+      const runLogs = appState.logs.filter((l) => runCategories.includes(l.category) || Number(l.distanceKm) > 0);
+
+      const totalRunDistance = runLogs.reduce((acc, l) => acc + (Number(l.distanceKm) || 0), 0);
+      const weeklyRunKm = runLogs
+        .filter((l) => l.date >= weekStart && l.date <= todayStr)
+        .reduce((acc, l) => acc + (Number(l.distanceKm) || 0), 0);
+      const monthlyRunDistance = runLogs
+        .filter((l) => (l.date || '').startsWith(currentMonthPrefix))
+        .reduce((acc, l) => acc + (Number(l.distanceKm) || 0), 0);
+
+      const longestRun = runLogs.reduce((max, l) => Math.max(max, Number(l.distanceKm) || 0), 0);
+
+      let totalPaceSec = 0;
+      let paceCount = 0;
+      runLogs.forEach((l) => {
+        const sec = parsePaceToSeconds(l.avgPace);
+        if (sec > 0) {
+          totalPaceSec += sec;
+          paceCount += 1;
+        } else if (Number(l.distanceKm) > 0 && Number(l.durationMin) > 0) {
+          totalPaceSec += (Number(l.durationMin) * 60) / Number(l.distanceKm);
+          paceCount += 1;
+        }
+      });
+      const avgPaceSec = paceCount > 0 ? totalPaceSec / paceCount : 0;
+
+      const hrLogs = appState.logs.filter((l) => Number(l.avgHr) > 0);
+      const avgHr = hrLogs.length > 0 ? Math.round(hrLogs.reduce((acc, l) => acc + Number(l.avgHr), 0) / hrLogs.length) : 0;
+
+      const strengthCount = appState.logs.filter((l) => l.category === 'strength' || (l.strengthExercises && l.strengthExercises.length > 0)).length;
+
+      const cyclingMinutes = appState.logs.reduce((acc, l) => {
+        if (Number(l.cyclingDurationMin) > 0) return acc + Number(l.cyclingDurationMin);
+        if (l.category === 'cycling') return acc + (Number(l.durationMin) || 0);
+        return acc;
+      }, 0);
+
+      const todaysPlans = appState.plans.filter((p) => p.date === todayStr);
+      const upcomingPlan = [...appState.plans].sort((a, b) => a.date.localeCompare(b.date)).find((p) => p.date > todayStr && p.category !== 'rest') || null;
+      const todayReadiness = appState.readinessLogs.find((r) => r.date === todayStr) || appState.readinessLogs[0] || null;
+
+      // Daily KM Runs Chart (Last 14 Days)
+      const dailyRunChartData = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        const dayKm = runLogs.filter((l) => l.date === iso).reduce((sum, l) => sum + (Number(l.distanceKm) || 0), 0);
+        dailyRunChartData.push({ label: iso.slice(5), value: Number(dayKm.toFixed(1)) });
+      }
+
+      // 8-Week Running Volume
+      const weeklyChart = [];
+      for (let i = 7; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i * 7);
+        const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        const wStart = getStartOfWeekISO(iso);
+        const wEndObj = new Date(wStart + 'T12:00:00');
+        wEndObj.setDate(wEndObj.getDate() + 6);
+        const wEnd = wEndObj.toISOString().split('T')[0];
+        const km = runLogs.filter((l) => l.date >= wStart && l.date <= wEnd).reduce((s, l) => s + (Number(l.distanceKm) || 0), 0);
+        weeklyChart.push({ label: wStart.slice(5), value: Number(km.toFixed(1)) });
+      }
+
+      const todayWellness = appState.wellnessLogs.find((w) => w.date === todayStr) || null;
+      const latestSleepEntry = appState.wellnessLogs.find((w) => Number(w.sleepHours) > 0) || null;
+
+      return {
+        totalRunDistance: Number(totalRunDistance.toFixed(1)),
+        weeklyRunKm: Number(weeklyRunKm.toFixed(1)),
+        monthlyRunDistance: Number(monthlyRunDistance.toFixed(1)),
+        longestRun: Number(longestRun.toFixed(1)),
+        avgPaceFormatted: formatPace(avgPaceSec),
+        avgHr,
+        strengthCount,
+        cyclingMinutes,
+        todaysPlans,
+        upcomingPlan,
+        todayReadiness,
+        dailyRunChartData,
+        weeklyChart,
+        todayWellness,
+        latestSleepEntry
+      };
+    }
+
+    // =========================================================================
+    // HTML CHART RENDERERS
+    // =========================================================================
+    function renderBarChartHTML(data, color, secondaryColor, unit = '', height = 175, emptyText = 'No entries recorded yet') {
+      const hasPositive = data.some((d) => (Number(d.value) || 0) > 0);
+      if (!data || data.length === 0 || !hasPositive) {
+        return `
+          <div class="flex flex-col items-center justify-center text-xs text-zinc-500 border border-dashed border-white/10 rounded-xl p-4" style="height:${height}px;">
+            <span>${escapeHtml(emptyText)}</span>
+          </div>
+        `;
+      }
+      const maxVal = Math.max(...data.map((d) => Number(d.value) || 0), 1);
+      const bars = data.map((item) => {
+        const val = Number(item.value) || 0;
+        const pct = Math.max(val > 0 ? 8 : 3, (val / maxVal) * 100);
+        const bg = val > 0 ? `linear-gradient(180deg, ${color} 0%, ${secondaryColor} 100%)` : 'rgba(255,255,255,0.06)';
+        const glow = val > 0 ? `0 0 12px ${color}44` : 'none';
+        return `
+          <div class="flex-1 h-full flex flex-col items-center justify-end min-w-0">
+            <div class="text-[10px] font-mono text-zinc-200 mb-1 truncate max-w-full">${val > 0 ? `${val}${unit}` : ''}</div>
+            <div class="w-full rounded-t-md transition-all duration-500" style="height:${pct}%; background:${bg}; box-shadow:${glow};"></div>
+            <div class="text-[10px] font-mono text-zinc-400 mt-1.5 truncate w-full text-center">${escapeHtml(item.label)}</div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="w-full pt-5" style="height:${height}px;">
+          <div class="h-full flex items-end gap-1.5 sm:gap-2">${bars}</div>
+        </div>
+      `;
+    }
+
+    function renderSparklineHTML(data, color, invertY = false, unit = '', height = 155) {
+      const valid = (data || []).filter((d) => Number(d.value) > 0);
+      if (valid.length < 2) {
+        return `
+          <div class="flex items-center justify-center text-xs text-zinc-500 border border-dashed border-white/10 rounded-xl p-4" style="height:${height}px;">
+            Log at least 2 entries with this metric to plot trend
+          </div>
+        `;
+      }
+      const vals = valid.map((d) => Number(d.value));
+      const min = Math.min(...vals);
+      const max = Math.max(...vals);
+      const span = max - min || 1;
+      const w = 420;
+      const h = 110;
+      const padX = 16;
+      const padY = 16;
+
+      const pts = valid.map((d, i) => {
+        const x = padX + (i / (valid.length - 1)) * (w - padX * 2);
+        const norm = (Number(d.value) - min) / span;
+        const y = invertY ? padY + norm * (h - padY * 2) : h - padY - norm * (h - padY * 2);
+        return { x, y };
+      });
+
+      const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const circles = pts.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="#06050A" stroke="${color}" stroke-width="2.4" />`).join('');
+
+      return `
+        <div class="w-full">
+          <svg viewBox="0 0 ${w} ${h}" class="w-full overflow-visible" style="height:${height - 24}px;">
+            <path d="${pathD}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 8px ${color}88);" />
+            ${circles}
+          </svg>
+          <div class="flex justify-between text-[10px] font-mono text-zinc-400 px-2">
+            <span>${escapeHtml(valid[0].label)} (${escapeHtml(valid[0].display || `${valid[0].value}${unit}`)})</span>
+            <span>${escapeHtml(valid[valid.length - 1].label)} (${escapeHtml(valid[valid.length - 1].display || `${valid[valid.length - 1].value}${unit}`)})</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // NAVIGATION & CHROME RENDERING
+    // =========================================================================
+    function applyBrandingAndChrome() {
+      const s = appState.siteSettings;
+      document.documentElement.style.setProperty('--neon-primary', s.primaryColor);
+      document.documentElement.style.setProperty('--neon-secondary', s.secondaryColor);
+      document.documentElement.style.setProperty('--neon-tertiary', s.tertiaryColor);
+
+      document.title = `${s.siteTitle} — Personal Workout, Nutrition & Sleep Tracker`;
+      document.getElementById('sidebar-brand-title').textContent = s.siteTitle;
+      document.getElementById('sidebar-brand-tagline').textContent = s.tagline;
+      document.getElementById('mobile-brand-title').textContent = s.siteTitle;
+
+      const grad = `linear-gradient(180deg, ${s.primaryColor}, ${s.secondaryColor}, ${s.tertiaryColor})`;
+      document.getElementById('sidebar-brand-bar').style.background = grad;
+      document.getElementById('mobile-brand-bar').style.background = grad;
+      document.getElementById('topbar-edit-btn').style.background = `linear-gradient(90deg, ${s.primaryColor}, ${s.secondaryColor})`;
+
+      document.getElementById('sidebar-athlete-handle').textContent = s.athleteHandle || 'Personal Log';
+
+      // GitHub status indicators
+      const gh = appState.githubConfig;
+      const ghLabel = document.getElementById('sidebar-gh-label');
+      const ghDot = document.getElementById('sidebar-gh-dot');
+      const topRepo = document.getElementById('topbar-gh-repo');
+      const topRepoText = document.getElementById('topbar-gh-repo-text');
+      const topSyncBtn = document.getElementById('topbar-sync-btn');
+      const topSyncText = document.getElementById('topbar-sync-text');
+
+      if (gh.owner && gh.repo) {
+        ghLabel.textContent = `${gh.owner}/${gh.repo}`;
+        topRepo.classList.remove('hidden');
+        topRepo.classList.add('flex');
+        topRepoText.textContent = `REPO: ${gh.owner}/${gh.repo}`;
+        if (gh.token) {
+          topSyncBtn.classList.remove('hidden');
+          topSyncBtn.classList.add('flex');
+          topSyncText.textContent = appState.githubSyncStatus === 'syncing' ? 'Syncing...' : 'Sync GitHub';
+        } else {
+          topSyncBtn.classList.add('hidden');
+        }
+      } else {
+        ghLabel.textContent = 'Connect GitHub';
+        topRepo.classList.add('hidden');
+        topSyncBtn.classList.add('hidden');
+      }
+
+      ghDot.style.backgroundColor =
+        appState.githubSyncStatus === 'synced'
+          ? '#FAFF00'
+          : appState.githubSyncStatus === 'syncing'
+          ? '#FF6B00'
+          : appState.githubSyncStatus === 'error'
+          ? '#FF007F'
+          : '#52525B';
+
+      // Render Sidebar Nav
+      const navContainer = document.getElementById('sidebar-nav');
+      navContainer.innerHTML = NAV_ITEMS.map((item) => {
+        const active = appState.activeTab === item.id;
+        return `
+          <button onclick="navigateTo('${item.id}')"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+              active
+                ? 'bg-gradient-to-r from-[#FAFF00]/15 via-[#FF6B00]/10 to-transparent text-white border border-[#FAFF00]/40'
+                : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
+            }">
+            <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0" style="color: ${active ? s.primaryColor : '#71717A'};"></i>
+            <span class="truncate">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function navigateTo(tabId) {
+      appState.activeTab = tabId;
+      appState.mobileMenuOpen = false;
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      renderApp();
+    }
+
+    function toggleMobileMenu() {
+      appState.mobileMenuOpen = !appState.mobileMenuOpen;
+      const sb = document.getElementById('sidebar');
+      if (appState.mobileMenuOpen) {
+        sb.classList.remove('-translate-x-full');
+      } else {
+        sb.classList.add('-translate-x-full');
+      }
+    }
+
+    function handleSidebarGithubClick() {
+      const gh = appState.githubConfig;
+      if (gh.owner && gh.repo && gh.token) {
+        pushToGitHub(false);
+      } else {
+        navigateTo('settings');
+      }
+    }
+
+    // =========================================================================
+    // VIEW 1: DASHBOARD
+    // =========================================================================
+    function renderDashboardView() {
+      const m = computeMetrics();
+      const s = appState.siteSettings;
+      const readiness = computeReadinessStatus(m.todayReadiness);
+
+      const todayWellness = m.todayWellness;
+      const todayMeals = todayWellness?.meals || {};
+      const todayCalories = MEAL_SLOTS.reduce((sum, slot) => sum + (Number(todayMeals[slot.id]?.calories) || 0), 0);
+      const todayProtein = MEAL_SLOTS.reduce((sum, slot) => sum + (Number(todayMeals[slot.id]?.protein) || 0), 0);
+      const mealsLoggedCount = MEAL_SLOTS.filter((slot) => (todayMeals[slot.id]?.items || '').trim().length > 0).length;
+
+      const isBlank = appState.logs.length === 0 && appState.plans.length === 0;
+
+      const todaysPlansHtml =
+        m.todaysPlans.length === 0
+          ? `<div class="py-5">
+              <h3 class="font-display text-2xl font-bold text-white">No Workout Scheduled Today</h3>
+              <p class="text-sm text-zinc-400 mt-1">Schedule a run, strength, or cycling workout in your planner, or log an unscheduled session.</p>
+            </div>`
+          : `<div class="space-y-3">
+              ${m.todaysPlans
+                .map((plan) => {
+                  const cat = WORKOUT_CATEGORIES[plan.category] || WORKOUT_CATEGORIES.easy;
+                  return `
+                    <div class="p-4 rounded-xl bg-black/50 border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                          <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase"
+                            style="background-color:${cat.bg}; color:${cat.badgeText}; border:1px solid ${cat.border};">
+                            ${escapeHtml(cat.label)}
+                          </span>
+                          ${plan.plannedDistance > 0 ? `<span class="text-xs font-mono text-zinc-300">${plan.plannedDistance} km</span>` : ''}
+                          ${plan.targetPace ? `<span class="text-xs font-mono text-zinc-400">@ ${escapeHtml(plan.targetPace)}/km</span>` : ''}
+                        </div>
+                        <h4 class="font-display text-2xl font-bold text-white">${escapeHtml(plan.title || cat.label)}</h4>
+                        ${plan.mainWorkout ? `<p class="text-xs text-zinc-400">${escapeHtml(plan.mainWorkout)}</p>` : ''}
+                      </div>
+                      <div class="shrink-0">
+                        ${
+                          plan.completed
+                            ? `<span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#FAFF00]/15 border border-[#FAFF00]/40 text-[#FAFF00] text-xs font-mono">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i> COMPLETED
+                              </span>`
+                            : `<button onclick="confirmPlanCompletion('${plan.id}')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-gradient-to-r from-[#FAFF00] to-[#FF6B00] text-black text-xs font-mono font-bold transition shadow-md">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i> CONFIRM COMPLETE
+                              </button>`
+                        }
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>`;
+
+      return `
+        <!-- Header & Quick Actions -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+          <div>
+            <span class="text-xs font-mono tracking-[0.2em] uppercase font-bold" style="color:${s.primaryColor};">
+              TRAINING, MEALS &amp; SLEEP OVERVIEW
+            </span>
+            <h2 class="font-display text-3xl sm:text-4xl font-black tracking-wide text-white uppercase mt-1">
+              ${escapeHtml(s.siteTitle)} DASHBOARD
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="openReadinessModal()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#0F0C1B] border border-white/15 hover:border-white/35 text-xs font-mono transition">
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color:${readiness.color};"></span>
+              <span class="text-zinc-200">READINESS: ${readiness.label}</span>
+            </button>
+
+            <button onclick="navigateTo('meals')" class="flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#FF6B00]/20 hover:bg-[#FF6B00]/30 border border-[#FF6B00]/60 text-[#FFB380] text-xs font-mono font-bold transition">
+              <i data-lucide="utensils" class="w-4 h-4"></i>
+              <span>+ MEALS</span>
+            </button>
+
+            <button onclick="navigateTo('sleep')" class="flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#BF00FF]/20 hover:bg-[#BF00FF]/30 border border-[#BF00FF]/60 text-[#E899FF] text-xs font-mono font-bold transition">
+              <i data-lucide="bed-double" class="w-4 h-4"></i>
+              <span>+ SLEEP</span>
+            </button>
+
+            <button onclick="navigateTo('log')" class="flex items-center gap-2 px-4 py-2.5 rounded-lg text-black text-xs font-mono font-bold transition shadow-lg" style="background: linear-gradient(90deg, ${s.primaryColor}, ${s.secondaryColor});">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>+ LOG RUN</span>
+            </button>
+          </div>
+        </div>
+
+        ${
+          isBlank
+            ? `<div class="bg-[#0F0C1B] border border-[#FAFF00]/30 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <h3 class="font-display text-xl font-bold text-white uppercase tracking-wide">BLANK SLATE READY — START LOGGING YOUR DATA</h3>
+                  <p class="text-xs text-zinc-400">Use the dedicated tabs on the left to enter runs, cycling, strength, meals, and sleep separately.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                  <button onclick="openSiteEditor()" class="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-zinc-200 transition">Customize Theme</button>
+                  <button onclick="navigateTo('planner')" class="px-4 py-2 rounded-lg text-black text-xs font-mono font-bold transition" style="background: linear-gradient(90deg, ${s.primaryColor}, ${s.secondaryColor});">Open Planner</button>
+                </div>
+              </div>`
+            : ''
+        }
+
+        <!-- Today's Session & Next Up -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-1.5 h-full" style="background: linear-gradient(180deg, ${s.primaryColor}, ${s.secondaryColor});"></div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-[11px] font-mono tracking-[0.2em] uppercase font-bold" style="color:${s.primaryColor};">
+                  TODAY'S SESSION • ${getTodayISO()}
+                </span>
+                <button onclick="navigateTo('planner')" class="text-xs font-mono text-zinc-400 hover:text-white transition">Open Calendar →</button>
+              </div>
+              ${todaysPlansHtml}
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <button onclick="navigateTo('meals')" class="flex items-center justify-between p-2.5 rounded-xl bg-black/40 hover:bg-white/[0.05] border border-white/[0.07] transition text-left">
+                <span class="flex items-center gap-2 text-zinc-300">
+                  <i data-lucide="utensils" class="w-4 h-4 text-[#FF6B00]"></i>
+                  <span>Today's Meals (${mealsLoggedCount}/4)</span>
+                </span>
+                <span class="font-mono text-[#FF6B00] font-bold">${todayCalories > 0 ? `${todayCalories} kcal` : 'Log →'}</span>
+              </button>
+
+              <button onclick="navigateTo('sleep')" class="flex items-center justify-between p-2.5 rounded-xl bg-black/40 hover:bg-white/[0.05] border border-white/[0.07] transition text-left">
+                <span class="flex items-center gap-2 text-zinc-300">
+                  <i data-lucide="bed-double" class="w-4 h-4 text-[#BF00FF]"></i>
+                  <span>Sleep Log</span>
+                </span>
+                <span class="font-mono text-[#BF00FF] font-bold">${todayWellness?.sleepHours > 0 ? formatHoursToHm(todayWellness.sleepHours) : 'Log →'}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-mono tracking-[0.2em] uppercase font-bold" style="color:${s.tertiaryColor};">NEXT PLANNED SESSION</span>
+              ${
+                m.upcomingPlan
+                  ? `<div class="mt-3 space-y-2">
+                      <div class="text-xs font-mono text-zinc-400">${escapeHtml(m.upcomingPlan.date)}</div>
+                      <h3 class="font-display text-2xl font-bold text-white">${escapeHtml(m.upcomingPlan.title || WORKOUT_CATEGORIES[m.upcomingPlan.category]?.label)}</h3>
+                      <p class="text-xs text-zinc-400">${m.upcomingPlan.plannedDistance > 0 ? `${m.upcomingPlan.plannedDistance} km • ` : ''}${escapeHtml(m.upcomingPlan.mainWorkout || 'Scheduled in planner')}</p>
+                    </div>`
+                  : `<div class="mt-3"><p class="text-sm text-zinc-400">No upcoming sessions scheduled yet.</p></div>`
+              }
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-white/[0.08]">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-mono text-zinc-400">READINESS STATUS</span>
+                <span class="font-mono font-bold" style="color:${readiness.color};">${readiness.label}</span>
+              </div>
+              <p class="text-xs text-zinc-400 leading-relaxed">${escapeHtml(readiness.advice)}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily KM Runs Chart -->
+        <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+            <div>
+              <span class="text-[11px] font-mono tracking-[0.2em] uppercase font-bold" style="color:${s.primaryColor};">DAILY RUNNING LOG</span>
+              <h3 class="font-display text-2xl font-bold text-white uppercase">DAILY KM RUNS (LAST 14 DAYS)</h3>
+            </div>
+            <button onclick="navigateTo('analytics')" class="text-xs font-mono text-zinc-400 hover:text-white transition">Full Running Charts →</button>
+          </div>
+          ${renderBarChartHTML(m.dailyRunChartData, s.primaryColor, s.secondaryColor, 'k', 185, 'No runs logged in the last 14 days — click + LOG RUN to record your distance')}
+        </div>
+
+        <!-- KPI Metrics Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5">
+            <span class="text-[11px] font-mono text-zinc-400 uppercase">WEEKLY RUNNING</span>
+            <div class="font-display text-3xl font-black text-white mt-1">${m.weeklyRunKm} <span class="text-base font-normal text-zinc-400">km</span></div>
+            <div class="text-xs text-zinc-500 mt-1">${s.weeklyDistanceGoal > 0 ? `Goal: ${s.weeklyDistanceGoal} km` : 'Current week total'}</div>
+          </div>
+
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5">
+            <span class="text-[11px] font-mono text-zinc-400 uppercase">MONTHLY RUNNING</span>
+            <div class="font-display text-3xl font-black text-white mt-1">${m.monthlyRunDistance} <span class="text-base font-normal text-zinc-400">km</span></div>
+            <div class="text-xs text-zinc-500 mt-1">${s.monthlyDistanceGoal > 0 ? `Goal: ${s.monthlyDistanceGoal} km` : 'This month total'}</div>
+          </div>
+
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-mono text-zinc-400 uppercase">TODAY'S CALORIES</span>
+              <div class="font-display text-3xl font-black text-white mt-1">${todayCalories} <span class="text-base font-normal text-zinc-400">kcal</span></div>
+              <div class="text-xs text-zinc-500 mt-1">${todayProtein > 0 ? `${todayProtein}g protein • ` : ''}${mealsLoggedCount}/4 meals</div>
+            </div>
+            <i data-lucide="utensils" class="w-6 h-6" style="color:${s.secondaryColor};"></i>
+          </div>
+
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-mono text-zinc-400 uppercase">SLEEP LOGGED</span>
+              <div class="font-display text-3xl font-black text-white mt-1">${
+                todayWellness?.sleepHours > 0
+                  ? formatHoursToHm(todayWellness.sleepHours)
+                  : m.latestSleepEntry
+                  ? formatHoursToHm(m.latestSleepEntry.sleepHours)
+                  : '0h 0m'
+              }</div>
+              <div class="text-xs text-zinc-500 mt-1">${
+                todayWellness?.bedTime && todayWellness?.wakeTime ? `${todayWellness.bedTime} → ${todayWellness.wakeTime}` : 'No sleep logged today'
+              }</div>
+            </div>
+            <i data-lucide="bed-double" class="w-6 h-6" style="color:${s.tertiaryColor};"></i>
+          </div>
+
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5">
+            <div class="flex items-center justify-between text-zinc-400 mb-2">
+              <span class="text-[11px] font-mono uppercase">ALL-TIME RUN KM</span>
+              <i data-lucide="award" class="w-4 h-4" style="color:${s.primaryColor};"></i>
+            </div>
+            <div class="font-display text-3xl font-black text-white">${m.totalRunDistance} <span class="text-sm font-normal text-zinc-400">km</span></div>
+            <div class="text-xs text-zinc-500 mt-1">Longest run: ${m.longestRun} km</div>
+          </div>
+
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5">
+            <div class="flex items-center justify-between text-zinc-400 mb-2">
+              <span class="text-[11px] font-mono uppercase">AVG RUNNING PACE</span>
+              <i data-lucide="clock" class="w-4 h-4" style="color:${s.secondaryColor};"></i>
+            </div>
+            <div class="font-display text-3xl font-black text-white">${m.avgPaceFormatted} <span class="text-sm font-normal text-zinc-400">/km</span></div>
+            <div class="text-xs text-zinc-500 mt-1">Avg HR: ${m.avgHr > 0 ? `${m.avgHr} bpm` : '—'}</div>
+          </div>
+
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5">
+            <div class="flex items-center justify-between text-zinc-400 mb-2">
+              <span class="text-[11px] font-mono uppercase">STRENGTH SESSIONS</span>
+              <i data-lucide="dumbbell" class="w-4 h-4" style="color:${s.secondaryColor};"></i>
+            </div>
+            <div class="font-display text-3xl font-black text-white">${m.strengthCount}</div>
+            <div class="text-xs text-zinc-500 mt-1">Completed workouts</div>
+          </div>
+
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5">
+            <div class="flex items-center justify-between text-zinc-400 mb-2">
+              <span class="text-[11px] font-mono uppercase">CYCLING DURATION</span>
+              <i data-lucide="bike" class="w-4 h-4" style="color:${s.tertiaryColor};"></i>
+            </div>
+            <div class="font-display text-3xl font-black text-white">${formatDurationMinutes(m.cyclingMinutes)}</div>
+            <div class="text-xs text-zinc-500 mt-1">Total ride duration</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 2: WORKOUT PLANNER
+    // =========================================================================
+    function renderPlannerView() {
+      const year = appState.plannerMonth.getFullYear();
+      const month = appState.plannerMonth.getMonth();
+      const monthLabel = appState.plannerMonth.toLocaleString('default', { month: 'long', year: 'numeric' });
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+      const firstDayWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDayWeekday; i++) {
+        cellsHtml += `<div class="h-20 sm:h-24 rounded-xl bg-black/25"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayPlans = appState.plans.filter((p) => p.date === iso);
+        const isSelected = iso === appState.plannerSelectedDate;
+        const isToday = iso === getTodayISO();
+
+        const badges = dayPlans
+          .slice(0, 2)
+          .map((p) => {
+            const cat = WORKOUT_CATEGORIES[p.category] || WORKOUT_CATEGORIES.easy;
+            return `<div class="px-1.5 py-0.5 rounded text-[10px] font-mono truncate" style="background-color:${cat.bg}; color:${cat.badgeText};">${escapeHtml(p.title || cat.label)}</div>`;
+          })
+          .join('');
+
+        cellsHtml += `
+          <button onclick="selectPlannerDate('${iso}')"
+            class="h-20 sm:h-24 p-1.5 rounded-xl border text-left flex flex-col justify-between transition overflow-hidden ${
+              isSelected ? 'bg-white/[0.09] border-[#FAFF00]' : 'bg-black/45 border-white/[0.07] hover:border-white/25'
+            }">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-mono ${isToday ? 'px-1.5 py-0.5 rounded bg-[#FAFF00] text-black font-bold' : 'text-zinc-300'}">${d}</span>
+              ${dayPlans.some((p) => p.completed) ? `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#FAFF00]"></i>` : ''}
+            </div>
+            <div class="w-full space-y-1 overflow-hidden">${badges}</div>
+          </button>
+        `;
+      }
+
+      const selectedDayPlans = appState.plans.filter((p) => p.date === appState.plannerSelectedDate);
+      const selectedDetailsHtml =
+        selectedDayPlans.length === 0
+          ? `<div class="py-8 text-center space-y-3">
+              <p class="text-xs text-zinc-400">No workout planned for ${escapeHtml(appState.plannerSelectedDate)}.</p>
+              <button onclick="openPlanModal('${appState.plannerSelectedDate}')" class="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-mono text-white">Schedule Workout</button>
+            </div>`
+          : `<div class="space-y-4">
+              ${selectedDayPlans
+                .map((plan) => {
+                  const cat = WORKOUT_CATEGORIES[plan.category] || WORKOUT_CATEGORIES.easy;
+                  return `
+                    <div class="p-4 rounded-xl bg-black/50 border border-white/10 space-y-3">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase mb-1" style="background-color:${cat.bg}; color:${cat.badgeText};">${escapeHtml(cat.label)}</span>
+                          <h5 class="font-display text-xl font-bold text-white">${escapeHtml(plan.title || cat.label)}</h5>
+                        </div>
+                        <div class="flex items-center gap-1">
+                          <button onclick="openPlanModal('${plan.date}', '${plan.id}')" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300" title="Edit">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                          </button>
+                          <button onclick="deletePlan('${plan.id}')" class="p-1.5 rounded-lg bg-white/5 hover:bg-[#FF007F]/20 text-zinc-400 hover:text-[#FF007F]" title="Delete">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <div class="grid grid-cols-2 gap-2 text-xs font-mono text-zinc-300">
+                        ${plan.plannedDistance > 0 ? `<div>Distance: ${plan.plannedDistance} km</div>` : ''}
+                        ${plan.targetPace ? `<div>Target Pace: ${escapeHtml(plan.targetPace)}/km</div>` : ''}
+                      </div>
+                      ${plan.warmUp ? `<div class="text-xs"><span class="font-mono text-zinc-400">WARM-UP: </span><span class="text-zinc-200">${escapeHtml(plan.warmUp)}</span></div>` : ''}
+                      ${plan.mainWorkout ? `<div class="text-xs"><span class="font-mono text-zinc-400">MAIN SET: </span><span class="text-zinc-200">${escapeHtml(plan.mainWorkout)}</span></div>` : ''}
+                      ${plan.coolDown ? `<div class="text-xs"><span class="font-mono text-zinc-400">COOL-DOWN: </span><span class="text-zinc-200">${escapeHtml(plan.coolDown)}</span></div>` : ''}
+                      <div class="pt-2 border-t border-white/10">
+                        ${
+                          plan.completed
+                            ? `<div class="flex items-center gap-1.5 text-xs font-mono text-[#FAFF00]"><i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Confirmed Completed</span></div>`
+                            : `<button onclick="confirmPlanCompletion('${plan.id}')" class="w-full py-2 rounded-lg bg-gradient-to-r from-[#FAFF00] to-[#FF6B00] text-black text-xs font-mono font-bold transition">Confirm Workout Completed</button>`
+                        }
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>`;
+
+      const monthPlans = appState.plans.filter((p) => (p.date || '').startsWith(monthPrefix)).sort((a, b) => a.date.localeCompare(b.date));
+
+      const legendHtml = Object.values(WORKOUT_CATEGORIES)
+        .map(
+          (cfg) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono border"
+            style="background-color:${cfg.bg}; border-color:${cfg.border}; color:${cfg.badgeText};">
+            <span class="w-2 h-2 rounded-full" style="background-color:${cfg.color};"></span>
+            ${escapeHtml(cfg.label)}
+          </span>
+        `
+        )
+        .join('');
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+            <div>
+              <span class="text-xs font-mono tracking-[0.2em] text-[#FAFF00] uppercase font-bold">TRAINING SCHEDULE</span>
+              <h2 class="font-display text-3xl font-black text-white uppercase mt-1">WORKOUT PLANNER</h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-lg bg-[#0F0C1B] border border-white/10 p-1">
+                <button onclick="setPlannerViewMode('calendar')" class="px-3 py-1.5 rounded-md text-xs font-mono transition ${appState.plannerViewMode === 'calendar' ? 'bg-[#FAFF00] text-black font-bold' : 'text-zinc-400 hover:text-white'}">Calendar</button>
+                <button onclick="setPlannerViewMode('list')" class="px-3 py-1.5 rounded-md text-xs font-mono transition ${appState.plannerViewMode === 'list' ? 'bg-[#FAFF00] text-black font-bold' : 'text-zinc-400 hover:text-white'}">Monthly List</button>
+              </div>
+              <button onclick="openPlanModal('${appState.plannerSelectedDate}')" class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-[#FAFF00] to-[#FF6B00] text-black text-xs font-mono font-bold transition">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Add Workout</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">${legendHtml}</div>
+
+          <div class="flex items-center justify-between bg-[#0F0C1B] border border-white/[0.09] rounded-xl px-4 py-3">
+            <button onclick="shiftPlannerMonth(-1)" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <h3 class="font-display text-2xl font-bold text-white uppercase tracking-wider">${escapeHtml(monthLabel)}</h3>
+            <button onclick="shiftPlannerMonth(1)" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          ${
+            appState.plannerViewMode === 'calendar'
+              ? `<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <div class="lg:col-span-2 bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+                    <div class="grid grid-cols-7 gap-1 mb-2 text-center text-[11px] font-mono text-zinc-400">
+                      <div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div><div>SUN</div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1.5">${cellsHtml}</div>
+                  </div>
+
+                  <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                      <div>
+                        <span class="text-[10px] font-mono text-zinc-400 uppercase">SELECTED DATE</span>
+                        <h4 class="font-display text-2xl font-bold text-white">${escapeHtml(appState.plannerSelectedDate)}</h4>
+                      </div>
+                      <button onclick="openPlanModal('${appState.plannerSelectedDate}')" class="px-3 py-1.5 rounded-lg bg-[#FAFF00]/15 border border-[#FAFF00]/45 text-[#FAFF00] text-xs font-mono hover:bg-[#FAFF00]/25">+ Plan</button>
+                    </div>
+                    ${selectedDetailsHtml}
+                  </div>
+                </div>`
+              : `<div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 space-y-3">
+                  ${
+                    monthPlans.length === 0
+                      ? `<p class="text-sm text-zinc-400 py-8 text-center">No workouts scheduled for ${escapeHtml(monthLabel)}.</p>`
+                      : monthPlans
+                          .map((plan) => {
+                            const cat = WORKOUT_CATEGORIES[plan.category] || WORKOUT_CATEGORIES.easy;
+                            return `
+                              <div class="p-4 rounded-xl bg-black/45 border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                  <div class="flex items-center gap-2.5">
+                                    <span class="text-xs font-mono text-zinc-300">${escapeHtml(plan.date)}</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase" style="background-color:${cat.bg}; color:${cat.badgeText};">${escapeHtml(cat.label)}</span>
+                                  </div>
+                                  <h4 class="font-display text-xl font-bold text-white">${escapeHtml(plan.title || cat.label)}</h4>
+                                  <p class="text-xs text-zinc-400">${escapeHtml(plan.mainWorkout || plan.notes || '')}</p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                  <button onclick="openPlanModal('${plan.date}', '${plan.id}')" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-mono text-zinc-200">Edit</button>
+                                  ${!plan.completed ? `<button onclick="confirmPlanCompletion('${plan.id}')" class="px-3 py-1.5 rounded-lg bg-[#FAFF00]/15 text-[#FAFF00] border border-[#FAFF00]/40 text-xs font-mono">Complete</button>` : ''}
+                                </div>
+                              </div>
+                            `;
+                          })
+                          .join('')
+                  }
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    function selectPlannerDate(iso) {
+      appState.plannerSelectedDate = iso;
+      renderApp();
+    }
+
+    function setPlannerViewMode(mode) {
+      appState.plannerViewMode = mode;
+      renderApp();
+    }
+
+    function shiftPlannerMonth(delta) {
+      const y = appState.plannerMonth.getFullYear();
+      const m = appState.plannerMonth.getMonth();
+      appState.plannerMonth = new Date(y, m + delta, 1);
+      renderApp();
+    }
+
+    function deletePlan(id) {
+      appState.plans = appState.plans.filter((p) => p.id !== id);
+      persistState();
+      renderApp();
+      showToast('Planned workout deleted.');
+    }
+
+    function confirmPlanCompletion(planId) {
+      const plan = appState.plans.find((p) => p.id === planId);
+      if (!plan) return;
+      plan.completed = true;
+
+      const logId = `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      appState.logs.unshift({
+        id: logId,
+        date: plan.date,
+        category: plan.category,
+        title: plan.title || WORKOUT_CATEGORIES[plan.category]?.label || 'Planned Session',
+        distanceKm: Number(plan.plannedDistance) || 0,
+        durationMin: Number(plan.plannedDuration) || 0,
+        avgPace: plan.targetPace || '',
+        avgHr: 0,
+        rpe: 6,
+        cyclingDurationMin: plan.category === 'cycling' ? Number(plan.plannedDuration) || 60 : 0,
+        cyclingDistanceKm: plan.category === 'cycling' ? Number(plan.plannedDistance) || 0 : 0,
+        notes: `Completed planned workout: ${plan.mainWorkout || ''}`.trim()
+      });
+
+      persistState();
+      renderApp();
+      showToast('Workout confirmed completed & logged.');
+    }
+
+    // =========================================================================
+    // VIEW 3: DEDICATED LOG RUN (ONLY RUNNING FIELDS)
+    // =========================================================================
+    function renderLogRunView() {
+      const editing = appState.editingRunId ? appState.logs.find((l) => l.id === appState.editingRunId) : null;
+      const runLogs = appState.logs.filter((l) => ['easy', 'tempo', 'long', 'intervals'].includes(l.category) || Number(l.distanceKm) > 0);
+
+      const historyHtml =
+        runLogs.length === 0
+          ? `<p class="text-xs text-zinc-400 py-6 text-center">No runs logged yet.</p>`
+          : runLogs
+              .map((log) => {
+                const cat = WORKOUT_CATEGORIES[log.category] || WORKOUT_CATEGORIES.easy;
+                return `
+                  <div class="p-4 rounded-xl bg-black/45 border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                        <span class="text-zinc-300">${escapeHtml(log.date)}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase" style="background-color:${cat.bg}; color:${cat.badgeText};">${escapeHtml(cat.label)}</span>
+                        ${log.distanceKm > 0 ? `<span class="text-[#FAFF00] font-bold">${log.distanceKm} km</span>` : ''}
+                        ${log.avgPace ? `<span class="text-zinc-300">@ ${escapeHtml(log.avgPace)}/km</span>` : ''}
+                        ${log.durationMin > 0 ? `<span class="text-zinc-400">${log.durationMin} min</span>` : ''}
+                      </div>
+                      <div class="font-display text-xl font-bold text-white">${escapeHtml(log.title)}</div>
+                      ${log.notes ? `<p class="text-xs text-zinc-400">${escapeHtml(log.notes)}</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button onclick="startEditRun('${log.id}')" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300" title="Edit">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                      </button>
+                      <button onclick="deleteWorkoutLog('${log.id}')" class="p-2 rounded-lg bg-white/5 hover:bg-[#FF007F]/20 text-zinc-400 hover:text-[#FF007F]" title="Delete">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('');
+
+      return `
+        <div class="space-y-6">
+          <div class="border-b border-white/[0.08] pb-5">
+            <span class="text-xs font-mono tracking-[0.2em] text-[#FAFF00] uppercase font-bold">RUNNING ONLY</span>
+            <h2 class="font-display text-3xl font-black text-white uppercase mt-1">${editing ? 'EDIT RUN RECORD' : 'LOG RUN'}</h2>
+            <p class="text-xs text-zinc-400 mt-1">Focused running entry — only distance, pace, and run metrics.</p>
+          </div>
+
+          <form onsubmit="submitRunForm(event)" class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 sm:p-6 space-y-5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">DATE</label>
+                <input id="run-date" type="date" value="${escapeHtml(editing?.date || getTodayISO())}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white" required />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">RUN TYPE</label>
+                <select id="run-category" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white">
+                  <option value="easy" ${editing?.category === 'easy' ? 'selected' : ''}>Easy Run</option>
+                  <option value="tempo" ${editing?.category === 'tempo' ? 'selected' : ''}>Tempo / Threshold</option>
+                  <option value="long" ${editing?.category === 'long' ? 'selected' : ''}>Long Run</option>
+                  <option value="intervals" ${editing?.category === 'intervals' ? 'selected' : ''}>Intervals / Track</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">RUN TITLE</label>
+                <input id="run-title" type="text" placeholder="e.g. Morning 5K Run" value="${escapeHtml(editing?.title || '')}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white" required />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div>
+                <label class="block font-mono text-[#FAFF00] mb-1">DISTANCE (KM)</label>
+                <input id="run-distance" type="number" step="0.01" min="0" placeholder="0.0" value="${editing?.distanceKm || ''}" oninput="autoCalcRunPace()" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-[#FAFF00]/40 text-white font-mono text-sm" required />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">DURATION (MIN)</label>
+                <input id="run-duration" type="number" step="0.5" min="0" placeholder="0" value="${editing?.durationMin || ''}" oninput="autoCalcRunPace()" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">AVG PACE (/KM)</label>
+                <input id="run-pace" type="text" placeholder="Auto or 5:00" value="${escapeHtml(editing?.avgPace || '')}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">ELEVATION GAIN (M)</label>
+                <input id="run-elevation" type="number" placeholder="0" value="${editing?.elevationGain || ''}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4">
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">AVG HEART RATE</label>
+                <input id="run-hr" type="number" placeholder="Optional" value="${editing?.avgHr || ''}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">EFFORT RPE (1-10)</label>
+                <input id="run-rpe" type="number" min="1" max="10" value="${editing?.rpe || 6}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">VO₂ MAX</label>
+                <input id="run-vo2" type="number" step="0.1" placeholder="Optional" value="${editing?.vo2Max || ''}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-mono text-zinc-400 mb-1">RUN NOTES</label>
+              <input id="run-notes" type="text" placeholder="Route, weather, splits, or how your legs felt..." value="${escapeHtml(editing?.notes || '')}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white" />
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+              ${editing ? `<button type="button" onclick="cancelEditRun()" class="px-4 py-2.5 rounded-lg bg-white/5 text-zinc-300 font-mono">Cancel Edit</button>` : ''}
+              <button type="submit" class="px-6 py-3 rounded-lg bg-gradient-to-r from-[#FAFF00] to-[#FF6B00] text-black font-mono font-bold transition shadow-lg">
+                ${editing ? 'Update Run' : 'Save Run'}
+              </button>
+            </div>
+          </form>
+
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 space-y-3">
+            <h3 class="font-display text-2xl font-bold text-white uppercase">LOGGED RUNS (${runLogs.length})</h3>
+            ${historyHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function autoCalcRunPace() {
+      const dist = Number(document.getElementById('run-distance')?.value);
+      const dur = Number(document.getElementById('run-duration')?.value);
+      const paceEl = document.getElementById('run-pace');
+      if (dist > 0 && dur > 0 && paceEl) {
+        paceEl.value = formatPace((dur * 60) / dist);
+      }
+    }
+
+    function submitRunForm(e) {
+      e.preventDefault();
+      const id = appState.editingRunId || `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const record = {
+        id,
+        date: document.getElementById('run-date').value,
+        category: document.getElementById('run-category').value,
+        title: document.getElementById('run-title').value,
+        distanceKm: Number(document.getElementById('run-distance').value) || 0,
+        durationMin: Number(document.getElementById('run-duration').value) || 0,
+        avgPace: document.getElementById('run-pace').value.trim(),
+        elevationGain: Number(document.getElementById('run-elevation').value) || 0,
+        avgHr: Number(document.getElementById('run-hr').value) || 0,
+        rpe: Number(document.getElementById('run-rpe').value) || 6,
+        vo2Max: Number(document.getElementById('run-vo2').value) || 0,
+        notes: document.getElementById('run-notes').value.trim()
+      };
+
+      if (appState.editingRunId) {
+        appState.logs = appState.logs.map((l) => (l.id === id ? record : l));
+        appState.editingRunId = null;
+      } else {
+        appState.logs.unshift(record);
+      }
+
+      persistState();
+      renderApp();
+      showToast('Run saved.');
+    }
+
+    function startEditRun(id) {
+      appState.editingRunId = id;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEditRun() {
+      appState.editingRunId = null;
+      renderApp();
+    }
+
+    function deleteWorkoutLog(id) {
+      appState.logs = appState.logs.filter((l) => l.id !== id);
+      persistState();
+      renderApp();
+      showToast('Entry deleted.');
+    }
+
+    // =========================================================================
+    // VIEW 4: DEDICATED CYCLING TRACKER (ONLY CYCLING FIELDS)
+    // =========================================================================
+    function renderCyclingView() {
+      const cyclingLogs = appState.logs.filter((l) => l.category === 'cycling' || Number(l.cyclingDurationMin) > 0);
+      const totalDist = cyclingLogs.reduce((s, l) => s + (Number(l.cyclingDistanceKm || l.distanceKm) || 0), 0);
+      const totalMin = cyclingLogs.reduce((s, l) => s + (Number(l.cyclingDurationMin || l.durationMin) || 0), 0);
+
+      const listHtml =
+        cyclingLogs.length === 0
+          ? `<p class="text-xs text-zinc-400 py-6 text-center">No cycling sessions logged yet.</p>`
+          : cyclingLogs
+              .map((c) => {
+                const dist = Number(c.cyclingDistanceKm || c.distanceKm) || 0;
+                const dur = Number(c.cyclingDurationMin || c.durationMin) || 0;
+                const spd = dist > 0 && dur > 0 ? ((dist / dur) * 60).toFixed(1) : '0.0';
+                return `
+                  <div class="p-4 rounded-xl bg-black/45 border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-3 text-xs font-mono text-zinc-400">
+                        <span>${escapeHtml(c.date)}</span>
+                        <span class="text-[#BF00FF] font-bold">${dist} km</span>
+                        <span>${dur} min</span>
+                        <span>${spd} km/h</span>
+                      </div>
+                      <div class="font-display text-xl font-bold text-white mt-0.5">${escapeHtml(c.title)}</div>
+                      ${c.notes ? `<p class="text-xs text-zinc-400 mt-0.5">${escapeHtml(c.notes)}</p>` : ''}
+                    </div>
+                    <button onclick="deleteWorkoutLog('${c.id}')" class="p-2 rounded-lg bg-white/5 hover:bg-[#FF007F]/20 text-zinc-400 hover:text-[#FF007F] self-end sm:self-center">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                `;
+              })
+              .join('');
+
+      return `
+        <div class="space-y-6">
+          <div class="border-b border-white/[0.08] pb-5">
+            <span class="text-xs font-mono tracking-[0.2em] text-[#BF00FF] uppercase font-bold">CYCLING ONLY</span>
+            <h2 class="font-display text-3xl font-black text-white uppercase mt-1">CYCLING TRACKER</h2>
+            <p class="text-xs text-zinc-400 mt-1">Dedicated ride logger — enter ride duration, distance, and speed separately from running.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">TOTAL CYCLING TIME</div>
+              <div class="font-display text-3xl font-black text-white mt-1">${formatDurationMinutes(totalMin)}</div>
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">TOTAL CYCLING DISTANCE</div>
+              <div class="font-display text-3xl font-black text-[#BF00FF] mt-1">${totalDist.toFixed(1)} km</div>
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">LOGGED RIDES</div>
+              <div class="font-display text-3xl font-black text-[#FAFF00] mt-1">${cyclingLogs.length}</div>
+            </div>
+          </div>
+
+          <form onsubmit="submitCyclingForm(event)" class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">DATE</label>
+                <input id="cyc-date" type="date" value="${getTodayISO()}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white" required />
+              </div>
+              <div>
+                <label class="block font-mono text-[#BF00FF] mb-1">DURATION (MIN)</label>
+                <input id="cyc-dur" type="number" min="1" placeholder="0" oninput="updateCycleSpeedPreview()" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-[#BF00FF]/40 text-white font-mono" required />
+              </div>
+              <div>
+                <label class="block font-mono text-[#BF00FF] mb-1">DISTANCE (KM)</label>
+                <input id="cyc-dist" type="number" step="0.1" min="0" placeholder="0.0" oninput="updateCycleSpeedPreview()" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-[#BF00FF]/40 text-white font-mono" required />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">AVG SPEED (AUTO)</label>
+                <div id="cyc-speed-preview" class="px-3 py-2.5 rounded-lg bg-black/50 border border-white/10 font-mono text-[#BF00FF] font-bold">0.0 km/h</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">AVG HEART RATE</label>
+                <input id="cyc-hr" type="number" placeholder="Optional" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">EFFORT LEVEL (1-10)</label>
+                <input id="cyc-effort" type="number" min="1" max="10" value="6" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+              <div class="pt-4">
+                <label class="inline-flex items-center gap-2 cursor-pointer text-zinc-300 font-mono">
+                  <input id="cyc-brick-toggle" type="checkbox" onchange="toggleBrickInput()" class="rounded accent-[#BF00FF]" />
+                  <span>Add Brick Run After Ride</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="cyc-brick-row" class="hidden">
+              <label class="block font-mono text-[#FAFF00] mb-1">BRICK RUN DISTANCE (KM)</label>
+              <input id="cyc-brick-km" type="number" step="0.1" placeholder="0.0" class="w-full sm:w-56 px-3 py-2 rounded-lg bg-[#06050A] border border-[#FAFF00]/40 text-white font-mono" />
+            </div>
+
+            <div>
+              <label class="block font-mono text-zinc-400 mb-1">RIDE NOTES</label>
+              <input id="cyc-notes" type="text" placeholder="Indoor trainer, road ride, cadence, or route notes..." class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white" />
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="px-6 py-2.5 rounded-lg bg-gradient-to-r from-[#BF00FF] to-[#FF007F] text-white font-mono font-bold shadow-lg">Save Cycling Ride</button>
+            </div>
+          </form>
+
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 space-y-3">
+            <h3 class="font-display text-2xl font-bold text-white uppercase">LOGGED RIDES (${cyclingLogs.length})</h3>
+            ${listHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateCycleSpeedPreview() {
+      const dist = Number(document.getElementById('cyc-dist')?.value);
+      const dur = Number(document.getElementById('cyc-dur')?.value);
+      const el = document.getElementById('cyc-speed-preview');
+      if (el) {
+        el.textContent = dist > 0 && dur > 0 ? `${((dist / dur) * 60).toFixed(1)} km/h` : '0.0 km/h';
+      }
+    }
+
+    function toggleBrickInput() {
+      const checked = document.getElementById('cyc-brick-toggle')?.checked;
+      const row = document.getElementById('cyc-brick-row');
+      if (row) row.classList.toggle('hidden', !checked);
+    }
+
+    function submitCyclingForm(e) {
+      e.preventDefault();
+      const dist = Number(document.getElementById('cyc-dist').value) || 0;
+      const dur = Number(document.getElementById('cyc-dur').value) || 0;
+      const isBrick = document.getElementById('cyc-brick-toggle').checked;
+      const brickKm = isBrick ? Number(document.getElementById('cyc-brick-km').value) || 0 : 0;
+
+      appState.logs.unshift({
+        id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        date: document.getElementById('cyc-date').value,
+        category: 'cycling',
+        title: isBrick ? `Bike + Run Brick (${dist} km + ${brickKm} km)` : `Cycling Ride (${dist} km)`,
+        distanceKm: brickKm,
+        durationMin: dur,
+        cyclingDurationMin: dur,
+        cyclingDistanceKm: dist,
+        avgHr: Number(document.getElementById('cyc-hr').value) || 0,
+        rpe: Number(document.getElementById('cyc-effort').value) || 6,
+        notes: document.getElementById('cyc-notes').value.trim()
+      });
+
+      persistState();
+      renderApp();
+      showToast('Cycling ride saved.');
+    }
+
+    // =========================================================================
+    // VIEW 5: DEDICATED STRENGTH TRAINING TRACKER
+    // =========================================================================
+    function renderStrengthView() {
+      const d = appState.strengthDraft;
+      const strengthLogs = appState.logs.filter((l) => l.category === 'strength' || (l.strengthExercises && l.strengthExercises.length > 0));
+
+      const tplButtons = Object.entries(STRENGTH_TEMPLATES)
+        .map(
+          ([key, tpl]) => `
+          <button type="button" onclick="loadStrengthTemplate('${key}')"
+            class="px-3 py-1.5 rounded-lg text-xs font-mono border transition ${
+              d.template === key ? 'bg-[#FF6B00]/20 border-[#FF6B00] text-[#FF9E57]' : 'bg-[#0F0C1B] border-white/10 text-zinc-400 hover:text-white'
+            }">
+            ${escapeHtml(tpl.name)}
+          </button>
+        `
+        )
+        .join('');
+
+      const rowsHtml = d.exercises
+        .map(
+          (ex, idx) => `
+          <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 p-3 rounded-xl bg-black/45 border border-white/[0.07] items-center">
+            <div class="col-span-2 sm:col-span-4">
+              <label class="block text-[9px] font-mono text-zinc-500">EXERCISE</label>
+              <input type="text" value="${escapeHtml(ex.name)}" onchange="updateStrengthEx(${idx}, 'name', this.value)" class="w-full px-2 py-1.5 rounded bg-[#06050A] border border-white/10 text-white" />
+            </div>
+            <div class="col-span-1 sm:col-span-2">
+              <label class="block text-[9px] font-mono text-zinc-500">SETS</label>
+              <input type="number" value="${ex.sets}" onchange="updateStrengthEx(${idx}, 'sets', Number(this.value))" class="w-full px-2 py-1.5 rounded bg-[#06050A] border border-white/10 text-white font-mono" />
+            </div>
+            <div class="col-span-1 sm:col-span-2">
+              <label class="block text-[9px] font-mono text-zinc-500">REPS</label>
+              <input type="text" value="${escapeHtml(ex.reps)}" onchange="updateStrengthEx(${idx}, 'reps', this.value)" class="w-full px-2 py-1.5 rounded bg-[#06050A] border border-white/10 text-white font-mono" />
+            </div>
+            <div class="col-span-1 sm:col-span-2">
+              <label class="block text-[9px] font-mono text-[#FF6B00]">WEIGHT</label>
+              <input type="text" placeholder="kg / BW" value="${escapeHtml(ex.weight)}" onchange="updateStrengthEx(${idx}, 'weight', this.value)" class="w-full px-2 py-1.5 rounded bg-[#06050A] border border-[#FF6B00]/35 text-white font-mono" />
+            </div>
+            <div class="col-span-1 sm:col-span-1">
+              <label class="block text-[9px] font-mono text-zinc-500">REST</label>
+              <input type="text" value="${escapeHtml(ex.rest)}" onchange="updateStrengthEx(${idx}, 'rest', this.value)" class="w-full px-2 py-1.5 rounded bg-[#06050A] border border-white/10 text-white font-mono" />
+            </div>
+            <div class="col-span-2 sm:col-span-1 flex justify-end pt-3 sm:pt-0">
+              <button type="button" onclick="removeStrengthEx(${idx})" class="p-1.5 rounded bg-white/5 hover:bg-[#FF007F]/20 text-zinc-400 hover:text-[#FF007F]">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      const pastHtml =
+        strengthLogs.length === 0
+          ? `<p class="text-xs text-zinc-400 py-6 text-center">No strength workouts logged yet.</p>`
+          : strengthLogs
+              .map(
+                (s) => `
+                <div class="p-4 rounded-xl bg-black/45 border border-white/[0.08] flex items-center justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2 text-xs font-mono text-zinc-400 mb-1">
+                      <span>${escapeHtml(s.date)}</span>
+                      <span>• ${s.strengthExercises?.length || 0} exercises</span>
+                    </div>
+                    <div class="font-display text-xl font-bold text-white">${escapeHtml(s.title)}</div>
+                  </div>
+                  <button onclick="deleteWorkoutLog('${s.id}')" class="p-2 rounded-lg bg-white/5 hover:bg-[#FF007F]/20 text-zinc-400 hover:text-[#FF007F]">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              `
+              )
+              .join('');
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+            <div>
+              <span class="text-xs font-mono tracking-[0.2em] text-[#FF6B00] uppercase font-bold">STRENGTH ONLY</span>
+              <h2 class="font-display text-3xl font-black text-white uppercase mt-1">STRENGTH TRAINING</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">${tplButtons}</div>
+          </div>
+
+          <form onsubmit="submitStrengthForm(event)" class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">DATE</label>
+                <input type="date" value="${escapeHtml(d.date)}" onchange="appState.strengthDraft.date = this.value" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" required />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-mono text-zinc-400 mb-1">WORKOUT TITLE</label>
+                <input type="text" value="${escapeHtml(d.title)}" onchange="appState.strengthDraft.title = this.value" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" required />
+              </div>
+            </div>
+
+            <div class="space-y-2">${rowsHtml}</div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button type="button" onclick="addStrengthEx()" class="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-200 font-mono">+ Add Exercise</button>
+              <button type="submit" class="px-6 py-2.5 rounded-lg bg-gradient-to-r from-[#FF6B00] to-[#FAFF00] text-black font-mono font-bold shadow-lg">Save Strength Session</button>
+            </div>
+          </form>
+
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 space-y-3">
+            <h3 class="font-display text-2xl font-bold text-white uppercase">COMPLETED STRENGTH SESSIONS (${strengthLogs.length})</h3>
+            ${pastHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function loadStrengthTemplate(key) {
+      appState.strengthDraft.template = key;
+      appState.strengthDraft.title = STRENGTH_TEMPLATES[key].name;
+      appState.strengthDraft.exercises = JSON.parse(JSON.stringify(STRENGTH_TEMPLATES[key].exercises));
+      renderApp();
+    }
+
+    function updateStrengthEx(idx, field, val) {
+      appState.strengthDraft.exercises[idx][field] = val;
+    }
+
+    function addStrengthEx() {
+      appState.strengthDraft.exercises.push({ name: 'New Exercise', sets: 3, reps: '10', weight: '', rest: '60s' });
+      renderApp();
+    }
+
+    function removeStrengthEx(idx) {
+      appState.strengthDraft.exercises.splice(idx, 1);
+      renderApp();
+    }
+
+    function submitStrengthForm(e) {
+      e.preventDefault();
+      appState.logs.unshift({
+        id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        date: appState.strengthDraft.date,
+        category: 'strength',
+        title: appState.strengthDraft.title,
+        distanceKm: 0,
+        durationMin: 45,
+        rpe: 7,
+        strengthExercises: JSON.parse(JSON.stringify(appState.strengthDraft.exercises)),
+        notes: ''
+      });
+      persistState();
+      renderApp();
+      showToast('Strength session saved.');
+    }
+
+    // =========================================================================
+    // VIEW 6: DEDICATED MEALS LOG (BREAKFAST, MORNING SNACK, EVENING SNACK, DINNER)
+    // =========================================================================
+    function renderMealsView() {
+      const selDate = appState.mealsDate;
+      const existing = appState.wellnessLogs.find((w) => w.date === selDate) || {};
+      const meals = existing.meals || {};
+
+      const totalCalories = MEAL_SLOTS.reduce((s, slot) => s + (Number(meals[slot.id]?.calories) || 0), 0);
+      const totalProtein = MEAL_SLOTS.reduce((s, slot) => s + (Number(meals[slot.id]?.protein) || 0), 0);
+      const loggedCount = MEAL_SLOTS.filter((slot) => (meals[slot.id]?.items || '').trim()).length;
+      const calorieGoal = Number(appState.siteSettings.dailyCalorieGoal) || 0;
+
+      const slotsHtml = MEAL_SLOTS.map((slot) => {
+        const sd = meals[slot.id] || {};
+        return `
+          <div class="p-5 rounded-2xl bg-[#0F0C1B] border border-white/[0.09] space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="${slot.icon}" class="w-4 h-4" style="color:${slot.accent};"></i>
+                <span class="font-display text-xl font-bold text-white uppercase">${slot.label}</span>
+              </div>
+              <input id="meal-${slot.id}-time" type="time" value="${escapeHtml(sd.time || '')}" class="px-2 py-1 rounded bg-[#06050A] border border-white/10 text-[11px] font-mono text-zinc-300" />
+            </div>
+            <div>
+              <label class="block font-mono text-zinc-400 mb-1">WHAT DID YOU EAT?</label>
+              <input id="meal-${slot.id}-items" type="text" placeholder="${escapeHtml(slot.placeholder)}" value="${escapeHtml(sd.items || '')}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">CALORIES (KCAL)</label>
+                <input id="meal-${slot.id}-cal" type="number" min="0" placeholder="0" value="${sd.calories || ''}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">PROTEIN (G)</label>
+                <input id="meal-${slot.id}-pro" type="number" min="0" placeholder="0" value="${sd.protein || ''}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 14-day Calorie Chart
+      const calorieChart = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        const rec = appState.wellnessLogs.find((w) => w.date === iso);
+        const dayKcal = rec?.meals ? MEAL_SLOTS.reduce((s, slot) => s + (Number(rec.meals[slot.id]?.calories) || 0), 0) : 0;
+        calorieChart.push({ label: iso.slice(5), value: dayKcal });
+      }
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+            <div>
+              <span class="text-xs font-mono tracking-[0.2em] text-[#FF6B00] uppercase font-bold">DAILY NUTRITION ONLY</span>
+              <h2 class="font-display text-3xl font-black text-white uppercase mt-1">MEALS LOG</h2>
+              <p class="text-xs text-zinc-400 mt-1">Log Breakfast, Morning Snack, Evening Snack, and Dinner for any date.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-mono text-zinc-400">DATE:</label>
+              <input type="date" value="${escapeHtml(selDate)}" onchange="changeMealsDate(this.value)" class="px-3 py-2 rounded-lg bg-[#0F0C1B] border border-white/15 text-xs font-mono text-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">DAILY CALORIES</div>
+              <div class="font-display text-3xl font-black text-[#FF6B00] mt-1">${totalCalories} <span class="text-sm font-normal text-zinc-400">kcal</span></div>
+              ${calorieGoal > 0 ? `<div class="text-[11px] text-zinc-500 mt-0.5">Goal: ${calorieGoal} kcal</div>` : ''}
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">TOTAL PROTEIN</div>
+              <div class="font-display text-3xl font-black text-[#FAFF00] mt-1">${totalProtein} <span class="text-sm font-normal text-zinc-400">g</span></div>
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">MEALS LOGGED</div>
+              <div class="font-display text-3xl font-black text-white mt-1">${loggedCount} / 4</div>
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">WATER INTAKE</div>
+              <div class="font-display text-3xl font-black text-[#BF00FF] mt-1">${Number(existing.hydrationLiters) || 0} <span class="text-sm font-normal text-zinc-400">L</span></div>
+            </div>
+          </div>
+
+          <form onsubmit="submitMealsForm(event)" class="space-y-5 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${slotsHtml}</div>
+
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">WATER INTAKE (LITERS)</label>
+                <input id="meal-water" type="number" step="0.1" min="0" placeholder="0.0" value="${existing.hydrationLiters || ''}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-mono text-zinc-400 mb-1">NUTRITION NOTES</label>
+                <input id="meal-notes" type="text" placeholder="Pre-workout fuel, supplements, or digestion notes..." value="${escapeHtml(existing.mealNotes || '')}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white" />
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="px-6 py-3 rounded-lg bg-gradient-to-r from-[#FF6B00] to-[#FAFF00] text-black font-mono font-bold shadow-lg">Save Meals (${escapeHtml(selDate)})</button>
+            </div>
+          </form>
+
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5">
+            <span class="text-[11px] font-mono text-[#FF6B00] uppercase font-bold">14-DAY INTAKE</span>
+            <h3 class="font-display text-xl font-bold text-white uppercase">DAILY CALORIES</h3>
+            ${renderBarChartHTML(calorieChart, '#FF6B00', '#FAFF00', '', 155, 'No calories logged in the last 14 days')}
+          </div>
+        </div>
+      `;
+    }
+
+    function changeMealsDate(dateVal) {
+      appState.mealsDate = dateVal;
+      renderApp();
+    }
+
+    function submitMealsForm(e) {
+      e.preventDefault();
+      const selDate = appState.mealsDate;
+      const existing = appState.wellnessLogs.find((w) => w.date === selDate) || { date: selDate };
+
+      const nextMeals = {};
+      MEAL_SLOTS.forEach((slot) => {
+        nextMeals[slot.id] = {
+          time: document.getElementById(`meal-${slot.id}-time`).value,
+          items: document.getElementById(`meal-${slot.id}-items`).value.trim(),
+          calories: Number(document.getElementById(`meal-${slot.id}-cal`).value) || 0,
+          protein: Number(document.getElementById(`meal-${slot.id}-pro`).value) || 0
+        };
+      });
+
+      const updated = {
+        ...existing,
+        date: selDate,
+        meals: nextMeals,
+        hydrationLiters: Number(document.getElementById('meal-water').value) || 0,
+        mealNotes: document.getElementById('meal-notes').value.trim()
+      };
+
+      appState.wellnessLogs = [updated, ...appState.wellnessLogs.filter((w) => w.date !== selDate)];
+      persistState();
+      renderApp();
+      showToast('Meals saved.');
+    }
+
+    // =========================================================================
+    // VIEW 7: DEDICATED SLEEP TIME LOG
+    // =========================================================================
+    function renderSleepView() {
+      const selDate = appState.sleepDate;
+      const existing = appState.wellnessLogs.find((w) => w.date === selDate) || {};
+      const sleepGoal = Number(appState.siteSettings.dailySleepGoal) || 0;
+
+      const sleepChart = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        const rec = appState.wellnessLogs.find((w) => w.date === iso);
+        sleepChart.push({ label: iso.slice(5), value: Number(rec?.sleepHours) || 0 });
+      }
+
+      const loggedNights = appState.wellnessLogs.filter((w) => Number(w.sleepHours) > 0);
+      const avgSleep =
+        loggedNights.length > 0
+          ? (loggedNights.reduce((s, r) => s + Number(r.sleepHours), 0) / loggedNights.length).toFixed(1)
+          : '0.0';
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+            <div>
+              <span class="text-xs font-mono tracking-[0.2em] text-[#BF00FF] uppercase font-bold">SLEEP ONLY</span>
+              <h2 class="font-display text-3xl font-black text-white uppercase mt-1">SLEEP TIME LOG</h2>
+              <p class="text-xs text-zinc-400 mt-1">Dedicated sleep tracker — record bedtime, wake time, and sleep quality.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-mono text-zinc-400">DATE:</label>
+              <input type="date" value="${escapeHtml(selDate)}" onchange="changeSleepDate(this.value)" class="px-3 py-2 rounded-lg bg-[#0F0C1B] border border-white/15 text-xs font-mono text-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">SELECTED DATE SLEEP</div>
+              <div class="font-display text-3xl font-black text-[#BF00FF] mt-1">${formatHoursToHm(existing.sleepHours || 0)}</div>
+              ${sleepGoal > 0 ? `<div class="text-[11px] text-zinc-500 mt-0.5">Goal: ${sleepGoal} hrs</div>` : ''}
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">AVERAGE SLEEP</div>
+              <div class="font-display text-3xl font-black text-[#FAFF00] mt-1">${avgSleep} hrs</div>
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">NIGHTS LOGGED</div>
+              <div class="font-display text-3xl font-black text-white mt-1">${loggedNights.length}</div>
+            </div>
+          </div>
+
+          <form onsubmit="submitSleepForm(event)" class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 sm:p-6 space-y-5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">BEDTIME (SLEEP START)</label>
+                <input id="sleep-bed" type="time" value="${escapeHtml(existing.bedTime || '')}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">WAKE-UP TIME</label>
+                <input id="sleep-wake" type="time" value="${escapeHtml(existing.wakeTime || '')}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">OR MANUAL HOURS</label>
+                <input id="sleep-manual" type="number" step="0.25" min="0" max="24" placeholder="e.g. 7.5" value="${existing.sleepHours || ''}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">SLEEP QUALITY (1-5)</label>
+                <select id="sleep-quality" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono">
+                  <option value="5" ${Number(existing.sleepQuality) === 5 ? 'selected' : ''}>5 — Deep &amp; Restorative</option>
+                  <option value="4" ${!existing.sleepQuality || Number(existing.sleepQuality) === 4 ? 'selected' : ''}>4 — Good</option>
+                  <option value="3" ${Number(existing.sleepQuality) === 3 ? 'selected' : ''}>3 — Fair</option>
+                  <option value="2" ${Number(existing.sleepQuality) === 2 ? 'selected' : ''}>2 — Restless</option>
+                  <option value="1" ${Number(existing.sleepQuality) === 1 ? 'selected' : ''}>1 — Poor</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-mono text-zinc-400 mb-1">SLEEP NOTES</label>
+              <input id="sleep-notes" type="text" placeholder="Woke up refreshed, late screen time, naps, etc..." value="${escapeHtml(existing.sleepNotes || '')}" class="w-full px-3 py-2.5 rounded-lg bg-[#06050A] border border-white/15 text-white" />
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="px-6 py-3 rounded-lg bg-gradient-to-r from-[#BF00FF] to-[#FF007F] text-white font-mono font-bold shadow-lg">Save Sleep (${escapeHtml(selDate)})</button>
+            </div>
+          </form>
+
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5">
+            <span class="text-[11px] font-mono text-[#BF00FF] uppercase font-bold">14-DAY SLEEP TREND</span>
+            <h3 class="font-display text-xl font-bold text-white uppercase">SLEEP DURATION (HOURS)</h3>
+            ${renderBarChartHTML(sleepChart, '#BF00FF', '#FF007F', 'h', 165, 'No sleep logged in the last 14 days')}
+          </div>
+        </div>
+      `;
+    }
+
+    function changeSleepDate(dateVal) {
+      appState.sleepDate = dateVal;
+      renderApp();
+    }
+
+    function submitSleepForm(e) {
+      e.preventDefault();
+      const selDate = appState.sleepDate;
+      const existing = appState.wellnessLogs.find((w) => w.date === selDate) || { date: selDate };
+
+      const bedTime = document.getElementById('sleep-bed').value;
+      const wakeTime = document.getElementById('sleep-wake').value;
+      const manualHours = Number(document.getElementById('sleep-manual').value) || 0;
+      const calcHours = calculateSleepHours(bedTime, wakeTime);
+      const finalHours = calcHours > 0 ? calcHours : manualHours;
+
+      const updated = {
+        ...existing,
+        date: selDate,
+        bedTime,
+        wakeTime,
+        sleepHours: finalHours,
+        sleepQuality: Number(document.getElementById('sleep-quality').value) || 4,
+        sleepNotes: document.getElementById('sleep-notes').value.trim()
+      };
+
+      appState.wellnessLogs = [updated, ...appState.wellnessLogs.filter((w) => w.date !== selDate)];
+      persistState();
+      renderApp();
+      showToast('Sleep log saved.');
+    }
+
+    // =========================================================================
+    // VIEW 8: RUNNING ANALYTICS (WITH DAILY KM RUNS CHART & PBs)
+    // =========================================================================
+    function renderAnalyticsView() {
+      const s = appState.siteSettings;
+      const rangeDays = appState.analyticsRangeDays;
+
+      let cutoffISO = '0000-00-00';
+      if (rangeDays > 0) {
+        const d = new Date();
+        d.setDate(d.getDate() - rangeDays);
+        cutoffISO = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+      }
+
+      const filteredLogs = appState.logs.filter((l) => l.date >= cutoffISO).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const runLogs = filteredLogs.filter((l) => ['easy', 'tempo', 'long', 'intervals'].includes(l.category) || Number(l.distanceKm) > 0);
+
+      const daysToPlot = rangeDays === 0 ? 30 : Math.min(rangeDays, 60);
+      const dailyRunsSeries = [];
+      for (let i = daysToPlot - 1; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        const km = runLogs.filter((l) => l.date === iso).reduce((sum, l) => sum + (Number(l.distanceKm) || 0), 0);
+        dailyRunsSeries.push({ label: iso.slice(5), value: Number(km.toFixed(1)) });
+      }
+
+      const allRuns = appState.logs.filter((l) => Number(l.distanceKm) > 0);
+      const getBest = (minKm) => {
+        let bestSec = Infinity;
+        let bestLog = null;
+        allRuns.forEach((r) => {
+          if (Number(r.distanceKm) >= minKm) {
+            let pSec = parsePaceToSeconds(r.avgPace);
+            if (!pSec && Number(r.durationMin) > 0) pSec = (Number(r.durationMin) * 60) / Number(r.distanceKm);
+            if (pSec > 0 && pSec < bestSec) {
+              bestSec = pSec;
+              bestLog = r;
+            }
+          }
+        });
+        if (!bestLog || !isFinite(bestSec)) return null;
+        const tot = bestSec * minKm;
+        const mins = Math.floor(tot / 60);
+        const secs = Math.round(tot % 60);
+        return { time: `${mins}:${secs < 10 ? '0' : ''}${secs}`, pace: formatPace(bestSec), date: bestLog.date };
+      };
+
+      const pb1k = getBest(1);
+      const pb5k = getBest(5);
+      const pb10k = getBest(10);
+
+      const paceSeries = runLogs
+        .map((r) => {
+          let sec = parsePaceToSeconds(r.avgPace);
+          if (!sec && Number(r.distanceKm) > 0 && Number(r.durationMin) > 0) sec = (Number(r.durationMin) * 60) / Number(r.distanceKm);
+          return { label: (r.date || '').slice(5), value: sec, display: `${formatPace(sec)}/km` };
+        })
+        .filter((d) => d.value > 0);
+
+      const hrSeries = filteredLogs.filter((l) => Number(l.avgHr) > 0).map((l) => ({ label: (l.date || '').slice(5), value: Number(l.avgHr) }));
+      const vo2Series = filteredLogs.filter((l) => Number(l.vo2Max) > 0).map((l) => ({ label: (l.date || '').slice(5), value: Number(l.vo2Max) }));
+      const totalKmInRange = runLogs.reduce((sum, r) => sum + (Number(r.distanceKm) || 0), 0);
+
+      const rangeButtons = [
+        { label: '7D', val: 7 },
+        { label: '14D', val: 14 },
+        { label: '30D', val: 30 },
+        { label: '90D', val: 90 },
+        { label: 'ALL', val: 0 }
+      ]
+        .map(
+          (opt) => `
+          <button onclick="setAnalyticsRange(${opt.val})" class="px-3 py-1.5 rounded-md text-xs font-mono transition ${
+            rangeDays === opt.val ? 'bg-[#FAFF00] text-black font-bold' : 'text-zinc-400 hover:text-white'
+          }">${opt.label}</button>
+        `
+        )
+        .join('');
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+            <div>
+              <span class="text-xs font-mono tracking-[0.2em] text-[#FAFF00] uppercase font-bold">DISTANCE &amp; PACE TRENDS</span>
+              <h2 class="font-display text-3xl font-black text-white uppercase mt-1">RUNNING ANALYTICS</h2>
+            </div>
+            <div class="inline-flex rounded-lg bg-[#0F0C1B] border border-white/10 p-1">${rangeButtons}</div>
+          </div>
+
+          <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <span class="text-[11px] font-mono text-[#FAFF00] uppercase font-bold">DAILY MILEAGE BREAKDOWN</span>
+                <h3 class="font-display text-2xl font-bold text-white uppercase">DAILY KM RUNS (${totalKmInRange.toFixed(1)} KM TOTAL)</h3>
+              </div>
+              <span class="text-xs font-mono text-zinc-400">${runLogs.length} runs</span>
+            </div>
+            ${renderBarChartHTML(dailyRunsSeries, s.primaryColor, s.secondaryColor, 'k', 200, 'No runs logged in this date range')}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${[
+              { title: '1 KM BEST', pb: pb1k, color: s.primaryColor },
+              { title: '5 KM BEST', pb: pb5k, color: s.secondaryColor },
+              { title: '10 KM BEST', pb: pb10k, color: s.tertiaryColor }
+            ]
+              .map(
+                (item) => `
+                <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono text-zinc-400">${item.title}</span>
+                    <i data-lucide="award" class="w-4 h-4" style="color:${item.color};"></i>
+                  </div>
+                  <div class="font-display text-4xl font-black text-white mt-2">${item.pb ? item.pb.time : '--:--'}</div>
+                  <div class="text-xs font-mono text-zinc-400 mt-1">${item.pb ? `Pace: ${item.pb.pace}/km (${item.pb.date})` : 'Log a run of this distance to unlock'}</div>
+                </div>
+              `
+              )
+              .join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5">
+              <span class="text-[11px] font-mono text-[#FAFF00] uppercase font-bold">PACE TREND</span>
+              <h3 class="font-display text-xl font-bold text-white mb-2">AVG PACE (/KM)</h3>
+              ${renderSparklineHTML(paceSeries, s.primaryColor, true, '', 155)}
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5">
+              <span class="text-[11px] font-mono text-[#FF6B00] uppercase font-bold">CARDIAC RESPONSE</span>
+              <h3 class="font-display text-xl font-bold text-white mb-2">AVERAGE HEART RATE</h3>
+              ${renderSparklineHTML(hrSeries, s.secondaryColor, false, ' bpm', 155)}
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5">
+              <span class="text-[11px] font-mono text-[#BF00FF] uppercase font-bold">VO₂ MAX</span>
+              <h3 class="font-display text-xl font-bold text-white mb-2">VO₂ MAX TREND</h3>
+              ${renderSparklineHTML(vo2Series, s.tertiaryColor, false, '', 155)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setAnalyticsRange(days) {
+      appState.analyticsRangeDays = days;
+      renderApp();
+    }
+
+    // =========================================================================
+    // VIEW 9: INTERVAL & VO2 TRACKER
+    // =========================================================================
+    function renderIntervalsView() {
+      const d = appState.intervalDraft;
+      const validPaces = d.reps.map((r) => parsePaceToSeconds(r.pace)).filter((s) => s > 0);
+      const avgPaceSec = validPaces.length > 0 ? validPaces.reduce((a, b) => a + b, 0) / validPaces.length : 0;
+      const validHrs = d.reps.map((r) => Number(r.hr)).filter((h) => h > 0);
+      const avgHr = validHrs.length > 0 ? Math.round(validHrs.reduce((a, b) => a + b, 0) / validHrs.length) : 0;
+
+      const repRows = d.reps
+        .map(
+          (r, idx) => `
+          <tr>
+            <td class="py-2 pr-3 font-mono font-bold text-[#FAFF00]">#${r.rep}</td>
+            <td class="py-2 px-2"><input type="text" value="${escapeHtml(r.target)}" onchange="updateIntervalRep(${idx}, 'target', this.value)" class="w-full min-w-[110px] px-2.5 py-1.5 rounded bg-[#06050A] border border-white/10 text-white" /></td>
+            <td class="py-2 px-2"><input type="text" placeholder="3:45" value="${escapeHtml(r.pace)}" onchange="updateIntervalRep(${idx}, 'pace', this.value)" class="w-24 px-2.5 py-1.5 rounded bg-[#06050A] border border-white/10 text-white font-mono" /></td>
+            <td class="py-2 px-2"><input type="number" placeholder="bpm" value="${escapeHtml(r.hr)}" onchange="updateIntervalRep(${idx}, 'hr', this.value)" class="w-24 px-2.5 py-1.5 rounded bg-[#06050A] border border-white/10 text-white font-mono" /></td>
+            <td class="py-2 px-2"><input type="number" min="1" max="10" value="${r.rpe}" onchange="updateIntervalRep(${idx}, 'rpe', Number(this.value))" class="w-16 px-2.5 py-1.5 rounded bg-[#06050A] border border-white/10 text-white font-mono" /></td>
+            <td class="py-2 pl-2 text-right">
+              <button type="button" onclick="removeIntervalRep(${idx})" class="p-1.5 rounded bg-white/5 hover:bg-[#FF007F]/20 text-zinc-400 hover:text-[#FF007F]">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+            <div>
+              <span class="text-xs font-mono tracking-[0.2em] text-[#FF007F] uppercase font-bold">INTERVALS &amp; TRACK REPEATS</span>
+              <h2 class="font-display text-3xl font-black text-white uppercase mt-1">INTERVAL TRACKER</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${[
+                { id: '400m', label: '400m Repeats' },
+                { id: '4min', label: '4-Min / 2-Min' },
+                { id: '800_200', label: '800m + 200m' },
+                { id: 'norwegian', label: 'Norwegian 4×4' }
+              ]
+                .map(
+                  (p) => `
+                  <button type="button" onclick="applyIntervalPreset('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-mono border transition ${
+                    d.preset === p.id ? 'bg-[#FF007F]/20 border-[#FF007F] text-[#FF85C0]' : 'bg-[#0F0C1B] border-white/10 text-zinc-400 hover:text-white'
+                  }">${p.label}</button>
+                `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <form onsubmit="submitIntervalsForm(event)" class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-5 space-y-5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">DATE</label>
+                <input type="date" value="${escapeHtml(d.date)}" onchange="appState.intervalDraft.date = this.value" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" required />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-mono text-zinc-400 mb-1">SESSION FORMAT</label>
+                <input type="text" value="${escapeHtml(d.title)}" onchange="appState.intervalDraft.title = this.value" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" required />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">TOTAL SESSION KM</label>
+                <input type="number" step="0.1" placeholder="0.0" value="${escapeHtml(d.totalKm)}" onchange="appState.intervalDraft.totalKm = this.value" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-white/10 text-[11px] font-mono text-zinc-400">
+                    <th class="py-2 pr-3">REP</th>
+                    <th class="py-2 px-2">DISTANCE / DURATION</th>
+                    <th class="py-2 px-2">PACE (/KM)</th>
+                    <th class="py-2 px-2">HEART RATE</th>
+                    <th class="py-2 px-2">RPE</th>
+                    <th class="py-2 pl-2 text-right">ACTION</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/[0.06]">${repRows}</tbody>
+              </table>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-white/10">
+              <button type="button" onclick="addIntervalRep()" class="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-200 font-mono">+ Add Repetition</button>
+              <div class="flex flex-wrap items-center gap-4 font-mono">
+                <span class="text-zinc-400">AVG PACE: <strong class="text-[#FAFF00]">${formatPace(avgPaceSec)}/km</strong></span>
+                <span class="text-zinc-400">AVG HR: <strong class="text-white">${avgHr || '—'} bpm</strong></span>
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#FF007F] to-[#FF6B00] text-white font-mono font-bold shadow-lg">Save Interval Session</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function applyIntervalPreset(key) {
+      const map = {
+        '400m': { title: '400m Track Repeats', recovery: '90s jog', reps: Array.from({ length: 6 }, (_, i) => ({ rep: i + 1, target: '400m', pace: '', hr: '', rpe: 8 })) },
+        '4min': { title: '4-Min VO₂ Intervals (2-Min Recovery)', recovery: '2:00 easy', reps: Array.from({ length: 5 }, (_, i) => ({ rep: i + 1, target: '4:00', pace: '', hr: '', rpe: 8 })) },
+        '800_200': {
+          title: '800m + 200m Speed Combo',
+          recovery: '2:00 / 60s',
+          reps: [
+            { rep: 1, target: '800m', pace: '', hr: '', rpe: 8 },
+            { rep: 2, target: '200m', pace: '', hr: '', rpe: 9 },
+            { rep: 3, target: '800m', pace: '', hr: '', rpe: 8 },
+            { rep: 4, target: '200m', pace: '', hr: '', rpe: 9 }
+          ]
+        },
+        norwegian: { title: 'Norwegian 4×4 Intervals', recovery: '3:00 active jog', reps: Array.from({ length: 4 }, (_, i) => ({ rep: i + 1, target: '4:00 @ 90-95% HRmax', pace: '', hr: '', rpe: 9 })) }
+      };
+      appState.intervalDraft.preset = key;
+      appState.intervalDraft.title = map[key].title;
+      appState.intervalDraft.recovery = map[key].recovery;
+      appState.intervalDraft.reps = map[key].reps;
+      renderApp();
+    }
+
+    function updateIntervalRep(idx, field, val) {
+      appState.intervalDraft.reps[idx][field] = val;
+      renderApp();
+    }
+
+    function addIntervalRep() {
+      const reps = appState.intervalDraft.reps;
+      reps.push({ rep: reps.length + 1, target: reps[reps.length - 1]?.target || '400m', pace: '', hr: '', rpe: 8 });
+      renderApp();
+    }
+
+    function removeIntervalRep(idx) {
+      if (appState.intervalDraft.reps.length <= 1) return;
+      appState.intervalDraft.reps.splice(idx, 1);
+      appState.intervalDraft.reps.forEach((r, i) => (r.rep = i + 1));
+      renderApp();
+    }
+
+    function submitIntervalsForm(e) {
+      e.preventDefault();
+      const d = appState.intervalDraft;
+      const validPaces = d.reps.map((r) => parsePaceToSeconds(r.pace)).filter((s) => s > 0);
+      const avgPaceSec = validPaces.length > 0 ? validPaces.reduce((a, b) => a + b, 0) / validPaces.length : 0;
+
+      appState.logs.unshift({
+        id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        date: d.date,
+        category: 'tempo',
+        title: d.title,
+        distanceKm: Number(d.totalKm) || 0,
+        durationMin: 0,
+        avgPace: avgPaceSec > 0 ? formatPace(avgPaceSec) : '',
+        rpe: 8,
+        intervals: JSON.parse(JSON.stringify(d.reps)),
+        notes: `Interval session (${d.reps.length} reps)`
+      });
+      persistState();
+      renderApp();
+      showToast('Interval session saved.');
+    }
+
+    // =========================================================================
+    // VIEW 10: MONTHLY REPORTS
+    // =========================================================================
+    function renderMonthlyReportsView() {
+      const mStr = appState.reportMonth;
+      const mLogs = appState.logs.filter((l) => (l.date || '').startsWith(mStr));
+      const mPlans = appState.plans.filter((p) => (p.date || '').startsWith(mStr));
+      const mWellness = appState.wellnessLogs.filter((w) => (w.date || '').startsWith(mStr));
+
+      const runLogs = mLogs.filter((l) => ['easy', 'tempo', 'long', 'intervals'].includes(l.category) || Number(l.distanceKm) > 0);
+      const totalRunKm = runLogs.reduce((s, l) => s + (Number(l.distanceKm) || 0), 0);
+      const longestRun = runLogs.reduce((m, l) => Math.max(m, Number(l.distanceKm) || 0), 0);
+
+      let paceSum = 0;
+      let paceCount = 0;
+      let bestPaceSec = Infinity;
+      runLogs.forEach((l) => {
+        let sec = parsePaceToSeconds(l.avgPace);
+        if (!sec && Number(l.distanceKm) > 0 && Number(l.durationMin) > 0) sec = (Number(l.durationMin) * 60) / Number(l.distanceKm);
+        if (sec > 0) {
+          paceSum += sec;
+          paceCount += 1;
+          if (sec < bestPaceSec) bestPaceSec = sec;
+        }
+      });
+
+      const cyclingMins = mLogs.reduce((s, l) => {
+        if (Number(l.cyclingDurationMin) > 0) return s + Number(l.cyclingDurationMin);
+        if (l.category === 'cycling') return s + (Number(l.durationMin) || 0);
+        return s;
+      }, 0);
+
+      const strengthSessions = mLogs.filter((l) => l.category === 'strength' || (l.strengthExercises && l.strengthExercises.length > 0)).length;
+      const sleepEntries = mWellness.filter((w) => Number(w.sleepHours) > 0);
+      const avgSleep = sleepEntries.length > 0 ? (sleepEntries.reduce((s, w) => s + Number(w.sleepHours), 0) / sleepEntries.length).toFixed(1) : '0.0';
+      const plannedActive = mPlans.filter((p) => p.category !== 'rest').length;
+      const completedPlans = mPlans.filter((p) => p.category !== 'rest' && p.completed).length;
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+            <div>
+              <span class="text-xs font-mono tracking-[0.2em] text-[#FAFF00] uppercase font-bold">MONTHLY SUMMARY</span>
+              <h2 class="font-display text-3xl font-black text-white uppercase mt-1">MONTHLY REPORT</h2>
+            </div>
+            <input type="month" value="${escapeHtml(mStr)}" onchange="appState.reportMonth = this.value; renderApp();" class="px-3.5 py-2 rounded-lg bg-[#0F0C1B] border border-white/15 text-xs font-mono text-white" />
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">RUNNING DISTANCE</div>
+              <div class="font-display text-3xl font-black text-[#FAFF00] mt-1">${totalRunKm.toFixed(1)} km</div>
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">RUN SESSIONS</div>
+              <div class="font-display text-3xl font-black text-white mt-1">${runLogs.length}</div>
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">LONGEST RUN</div>
+              <div class="font-display text-3xl font-black text-[#FF6B00] mt-1">${longestRun.toFixed(1)} km</div>
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">AVG / BEST PACE</div>
+              <div class="font-display text-2xl font-black text-white mt-1">${paceCount > 0 ? formatPace(paceSum / paceCount) : '--:--'} / ${isFinite(bestPaceSec) ? formatPace(bestPaceSec) : '--:--'}</div>
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">CYCLING TIME</div>
+              <div class="font-display text-2xl font-black text-[#BF00FF] mt-1">${formatDurationMinutes(cyclingMins)}</div>
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">STRENGTH SESSIONS</div>
+              <div class="font-display text-2xl font-black text-white mt-1">${strengthSessions}</div>
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">AVG SLEEP</div>
+              <div class="font-display text-2xl font-black text-white mt-1">${avgSleep} hrs</div>
+            </div>
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-zinc-400">PLANNED COMPLETED</div>
+              <div class="font-display text-2xl font-black text-white mt-1">${completedPlans} / ${plannedActive}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 11: GITHUB SYNC, BACKUP & SETTINGS
+    // =========================================================================
+    function renderSettingsView() {
+      const gh = appState.githubConfig;
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+            <div>
+              <span class="text-xs font-mono tracking-[0.2em] text-[#FAFF00] uppercase font-bold">SYNC &amp; STORAGE</span>
+              <h2 class="font-display text-3xl font-black text-white uppercase mt-1">GITHUB SYNC &amp; SETTINGS</h2>
+            </div>
+            <button onclick="openSiteEditor()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-[#FAFF00] to-[#FF6B00] text-black text-xs font-mono font-bold shadow-lg">
+              <i data-lucide="sliders" class="w-4 h-4"></i>
+              <span>Open Live Site Editor</span>
+            </button>
+          </div>
+
+          <!-- GitHub Sync Card -->
+          <div class="bg-[#0F0C1B] border border-[#FAFF00]/30 rounded-2xl p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+              <div class="flex items-center gap-3">
+                <div class="p-2.5 rounded-xl bg-[#FAFF00]/15 border border-[#FAFF00]/40">
+                  <i data-lucide="github" class="w-5 h-5 text-[#FAFF00]"></i>
+                </div>
+                <div>
+                  <h3 class="font-display text-2xl font-bold text-white uppercase">GITHUB REPOSITORY SYNC</h3>
+                  <p class="text-xs text-zinc-400">Push and pull all your workouts, meals, sleep logs, and site settings directly to a GitHub repo JSON file.</p>
+                </div>
+              </div>
+              ${gh.lastSyncedAt ? `<span class="text-[11px] font-mono text-[#FAFF00]">Last Sync: ${new Date(gh.lastSyncedAt).toLocaleString()}</span>` : ''}
+            </div>
+
+            <form onsubmit="saveGithubSettingsForm(event)" class="space-y-4 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">GITHUB USERNAME / OWNER</label>
+                  <input id="gh-owner" type="text" placeholder="e.g. airspacehead16-web" value="${escapeHtml(gh.owner)}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+                </div>
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">REPOSITORY NAME</label>
+                  <input id="gh-repo" type="text" placeholder="e.g. veloce-fitness-data" value="${escapeHtml(gh.repo)}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+                </div>
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">BRANCH</label>
+                  <input id="gh-branch" type="text" placeholder="main" value="${escapeHtml(gh.branch)}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">DATA FILE PATH IN REPO</label>
+                  <input id="gh-path" type="text" placeholder="data/veloce-fitness-data.json" value="${escapeHtml(gh.filePath)}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+                </div>
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">GITHUB PERSONAL ACCESS TOKEN (CONTENTS: READ &amp; WRITE)</label>
+                  <input id="gh-token" type="password" placeholder="github_pat_..." value="${escapeHtml(gh.token)}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <label class="inline-flex items-center gap-2 cursor-pointer text-zinc-300 font-mono">
+                  <input id="gh-autosync" type="checkbox" ${gh.autoSync ? 'checked' : ''} class="rounded accent-[#FAFF00]" />
+                  <span>Auto-sync to GitHub on every save</span>
+                </label>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="submit" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white font-mono">Save Config</button>
+                  <button type="button" onclick="pullFromGitHub()" class="px-4 py-2 rounded-lg bg-[#BF00FF]/20 hover:bg-[#BF00FF]/30 border border-[#BF00FF]/50 text-[#E599FF] font-mono">Pull from GitHub</button>
+                  <button type="button" onclick="pushToGitHub(false)" class="px-4 py-2 rounded-lg bg-gradient-to-r from-[#FAFF00] to-[#FF6B00] text-black font-mono font-bold shadow-md">Push to GitHub Now</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Export, Restore & Intro Replay -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-6 space-y-4">
+              <h3 class="font-display text-2xl font-bold text-white uppercase">EXPORT &amp; BACKUP</h3>
+              <p class="text-xs text-zinc-400">Export your workouts as CSV or download a complete JSON backup of everything.</p>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="exportCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-white">
+                  <i data-lucide="download" class="w-4 h-4 text-[#FAFF00]"></i>
+                  <span>Export CSV</span>
+                </button>
+                <button onclick="exportJSON()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-white">
+                  <i data-lucide="download" class="w-4 h-4 text-[#FF6B00]"></i>
+                  <span>Download JSON Backup</span>
+                </button>
+                <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-white cursor-pointer">
+                  <i data-lucide="upload" class="w-4 h-4 text-[#BF00FF]"></i>
+                  <span>Restore JSON</span>
+                  <input type="file" accept=".json" onchange="importJSONFile(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div class="bg-[#0F0C1B] border border-white/[0.09] rounded-2xl p-6 space-y-4">
+              <h3 class="font-display text-2xl font-bold text-white uppercase">CONTROLS &amp; RESET</h3>
+              <p class="text-xs text-zinc-400">Replay the neon intro screen or reset all local records back to a blank slate.</p>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="playIntroSequence(true)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-white">
+                  <i data-lucide="play" class="w-4 h-4 text-[#FAFF00]"></i>
+                  <span>Replay Intro</span>
+                </button>
+                <button onclick="openResetConfirmModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#FF007F]/15 hover:bg-[#FF007F]/25 border border-[#FF007F]/45 text-xs font-mono text-[#FF85C0]">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  <span>Clear All Local Data</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveGithubSettingsForm(e) {
+      e.preventDefault();
+      appState.githubConfig = {
+        ...appState.githubConfig,
+        owner: document.getElementById('gh-owner').value.trim(),
+        repo: document.getElementById('gh-repo').value.trim(),
+        branch: document.getElementById('gh-branch').value.trim() || 'main',
+        filePath: document.getElementById('gh-path').value.trim() || 'data/veloce-fitness-data.json',
+        token: document.getElementById('gh-token').value.trim(),
+        autoSync: document.getElementById('gh-autosync').checked
+      };
+      persistState(false);
+      showToast('GitHub repository settings saved.');
+    }
+
+    function exportCSV() {
+      if (appState.logs.length === 0) {
+        showToast('No workouts logged yet to export.', true);
+        return;
+      }
+      const headers = ['Date', 'Category', 'Title', 'Distance_km', 'Duration_min', 'Avg_Pace', 'Avg_HR', 'RPE', 'Notes'];
+      const rows = appState.logs.map((l) => [
+        l.date || '',
+        l.category || '',
+        `"${(l.title || '').replace(/"/g, '""')}"`,
+        l.distanceKm || 0,
+        l.durationMin || 0,
+        l.avgPace || '',
+        l.avgHr || '',
+        l.rpe || '',
+        `"${(l.notes || '').replace(/"/g, '""')}"`
+      ]);
+      const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(appState.siteSettings.siteTitle || 'veloce').toLowerCase()}_logs_${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exported.');
+    }
+
+    function exportJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: appState.siteSettings.siteTitle || 'VELOCE',
+        siteSettings: appState.siteSettings,
+        logs: appState.logs,
+        plans: appState.plans,
+        readinessLogs: appState.readinessLogs,
+        wellnessLogs: appState.wellnessLogs
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(appState.siteSettings.siteTitle || 'veloce').toLowerCase()}_backup_${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded.');
+    }
+
+    function importJSONFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.siteSettings) appState.siteSettings = { ...DEFAULT_SETTINGS, ...parsed.siteSettings };
+          if (Array.isArray(parsed.logs)) appState.logs = parsed.logs;
+          if (Array.isArray(parsed.plans)) appState.plans = parsed.plans;
+          if (Array.isArray(parsed.readinessLogs)) appState.readinessLogs = parsed.readinessLogs;
+          if (Array.isArray(parsed.wellnessLogs)) appState.wellnessLogs = parsed.wellnessLogs;
+          persistState(false);
+          renderApp();
+          showToast('JSON backup restored.');
+        } catch {
+          showToast('Invalid JSON backup file.', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // MODALS (SITE EDITOR, PLAN MODAL, READINESS MODAL, RESET CONFIRM)
+    // =========================================================================
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    function openSiteEditor() {
+      const s = appState.siteSettings;
+      const presetsHtml = NEON_THEME_PRESETS.map(
+        (p) => `
+        <button type="button" onclick="selectEditorPreset('${p.id}')"
+          class="p-3 rounded-xl border text-left flex items-center justify-between transition ${
+            s.themeId === p.id ? 'bg-white/10 border-white/40' : 'bg-black/40 border-white/10 hover:border-white/25'
+          }">
+          <span class="font-mono text-white font-semibold">${escapeHtml(p.name)}</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="w-3.5 h-3.5 rounded-full" style="background-color:${p.primary};"></span>
+            <span class="w-3.5 h-3.5 rounded-full" style="background-color:${p.secondary};"></span>
+            <span class="w-3.5 h-3.5 rounded-full" style="background-color:${p.tertiary};"></span>
+          </div>
+        </button>
+      `
+      ).join('');
+
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex justify-end">
+          <div class="bg-[#0B0914] border-l border-white/15 w-full max-w-md h-full flex flex-col justify-between shadow-2xl">
+            <div class="p-5 border-b border-white/10 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="sliders" class="w-4 h-4 text-[#FAFF00]"></i>
+                <h2 class="font-display text-2xl font-bold text-white uppercase tracking-wide">LIVE SITE EDITOR</h2>
+              </div>
+              <button onclick="closeModal()" class="p-1.5 rounded-lg bg-white/5 text-zinc-400 hover:text-white">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <form onsubmit="saveSiteEditorForm(event)" class="p-5 overflow-y-auto space-y-5 flex-1 text-xs">
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">WEBSITE TITLE</label>
+                <input id="ed-title" type="text" value="${escapeHtml(s.siteTitle)}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white font-display text-lg tracking-wider" />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">SUBTITLE / TAGLINE</label>
+                <input id="ed-tagline" type="text" value="${escapeHtml(s.tagline)}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">YOUR NAME / HANDLE</label>
+                <input id="ed-handle" type="text" placeholder="Optional" value="${escapeHtml(s.athleteHandle)}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" />
+              </div>
+
+              <div class="pt-3 border-t border-white/10 space-y-2">
+                <label class="block font-mono text-zinc-400">NEON THEME PRESETS</label>
+                <div class="grid grid-cols-1 gap-2">${presetsHtml}</div>
+                <div class="grid grid-cols-3 gap-3 pt-2">
+                  <div>
+                    <label class="block font-mono text-zinc-400 mb-1">PRIMARY</label>
+                    <input id="ed-c1" type="color" value="${s.primaryColor}" class="w-full h-9 rounded bg-transparent border border-white/15 cursor-pointer" />
+                  </div>
+                  <div>
+                    <label class="block font-mono text-zinc-400 mb-1">SECONDARY</label>
+                    <input id="ed-c2" type="color" value="${s.secondaryColor}" class="w-full h-9 rounded bg-transparent border border-white/15 cursor-pointer" />
+                  </div>
+                  <div>
+                    <label class="block font-mono text-zinc-400 mb-1">ACCENT</label>
+                    <input id="ed-c3" type="color" value="${s.tertiaryColor}" class="w-full h-9 rounded bg-transparent border border-white/15 cursor-pointer" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-white/10 grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">WEEKLY KM GOAL</label>
+                  <input id="ed-wgoal" type="number" min="0" value="${s.weeklyDistanceGoal}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+                </div>
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">MONTHLY KM GOAL</label>
+                  <input id="ed-mgoal" type="number" min="0" value="${s.monthlyDistanceGoal}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+                </div>
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">DAILY CALORIE GOAL</label>
+                  <input id="ed-cgoal" type="number" min="0" value="${s.dailyCalorieGoal}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+                </div>
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">DAILY SLEEP GOAL (HRS)</label>
+                  <input id="ed-sgoal" type="number" step="0.5" min="0" value="${s.dailySleepGoal}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white font-mono" />
+                </div>
+              </div>
+
+              <div class="pt-3 flex justify-end gap-2">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-white/5 text-zinc-300 font-mono">Cancel</button>
+                <button type="submit" class="px-5 py-2 rounded-lg bg-gradient-to-r from-[#FAFF00] to-[#FF6B00] text-black font-mono font-bold shadow-lg">Apply &amp; Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function selectEditorPreset(presetId) {
+      const p = NEON_THEME_PRESETS.find((x) => x.id === presetId);
+      if (!p) return;
+      document.getElementById('ed-c1').value = p.primary;
+      document.getElementById('ed-c2').value = p.secondary;
+      document.getElementById('ed-c3').value = p.tertiary;
+      appState.siteSettings.themeId = p.id;
+    }
+
+    function saveSiteEditorForm(e) {
+      e.preventDefault();
+      appState.siteSettings = {
+        ...appState.siteSettings,
+        siteTitle: document.getElementById('ed-title').value.trim() || 'VELOCE',
+        tagline: document.getElementById('ed-tagline').value.trim(),
+        athleteHandle: document.getElementById('ed-handle').value.trim(),
+        primaryColor: document.getElementById('ed-c1').value,
+        secondaryColor: document.getElementById('ed-c2').value,
+        tertiaryColor: document.getElementById('ed-c3').value,
+        weeklyDistanceGoal: Number(document.getElementById('ed-wgoal').value) || 0,
+        monthlyDistanceGoal: Number(document.getElementById('ed-mgoal').value) || 0,
+        dailyCalorieGoal: Number(document.getElementById('ed-cgoal').value) || 0,
+        dailySleepGoal: Number(document.getElementById('ed-sgoal').value) || 0
+      };
+      closeModal();
+      persistState();
+      renderApp();
+      showToast('Site customization saved.');
+    }
+
+    function openPlanModal(dateStr, planId = null) {
+      const existing = planId ? appState.plans.find((p) => p.id === planId) : null;
+      const catOptions = Object.entries(WORKOUT_CATEGORIES)
+        .map(([k, v]) => `<option value="${k}" ${existing?.category === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`)
+        .join('');
+
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div class="bg-[#0F0C1B] border border-white/15 rounded-2xl max-w-xl w-full p-6 space-y-4 my-8">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 class="font-display text-2xl font-bold text-white uppercase">${existing ? 'EDIT PLANNED WORKOUT' : 'SCHEDULE WORKOUT'}</h3>
+              <button onclick="closeModal()" class="p-1.5 rounded-lg bg-white/5 text-zinc-400 hover:text-white">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <form onsubmit="submitPlanModalForm(event, '${existing?.id || ''}')" class="space-y-3 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">DATE</label>
+                  <input id="pm-date" type="date" value="${escapeHtml(existing?.date || dateStr)}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" required />
+                </div>
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">CATEGORY</label>
+                  <select id="pm-cat" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white">${catOptions}</select>
+                </div>
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">SESSION TITLE</label>
+                <input id="pm-title" type="text" placeholder="e.g. 6 km Easy Run or Upper Body Strength" value="${escapeHtml(existing?.title || '')}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" required />
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">DISTANCE (KM)</label>
+                  <input id="pm-dist" type="number" step="0.1" value="${existing?.plannedDistance || ''}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" />
+                </div>
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">DURATION (MIN)</label>
+                  <input id="pm-dur" type="number" value="${existing?.plannedDuration || ''}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" />
+                </div>
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">TARGET PACE</label>
+                  <input id="pm-pace" type="text" placeholder="e.g. 4:30" value="${escapeHtml(existing?.targetPace || '')}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">WARM-UP</label>
+                <input id="pm-warmup" type="text" value="${escapeHtml(existing?.warmUp || '')}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" />
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">MAIN WORKOUT</label>
+                <textarea id="pm-main" rows="2" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white">${escapeHtml(existing?.mainWorkout || '')}</textarea>
+              </div>
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">COOL-DOWN &amp; NOTES</label>
+                <input id="pm-cool" type="text" value="${escapeHtml(existing?.coolDown || '')}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" />
+              </div>
+
+              <div class="flex justify-end gap-2 pt-3">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-white/5 text-zinc-300 font-mono">Cancel</button>
+                <button type="submit" class="px-5 py-2 rounded-lg bg-gradient-to-r from-[#FAFF00] to-[#FF6B00] text-black font-mono font-bold">Save Workout</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function submitPlanModalForm(e, existingId) {
+      e.preventDefault();
+      const id = existingId || `plan_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const existing = existingId ? appState.plans.find((p) => p.id === existingId) : null;
+      const planObj = {
+        id,
+        date: document.getElementById('pm-date').value,
+        category: document.getElementById('pm-cat').value,
+        title: document.getElementById('pm-title').value.trim(),
+        plannedDistance: Number(document.getElementById('pm-dist').value) || 0,
+        plannedDuration: Number(document.getElementById('pm-dur').value) || 0,
+        targetPace: document.getElementById('pm-pace').value.trim(),
+        warmUp: document.getElementById('pm-warmup').value.trim(),
+        mainWorkout: document.getElementById('pm-main').value.trim(),
+        coolDown: document.getElementById('pm-cool').value.trim(),
+        completed: existing ? !!existing.completed : false
+      };
+
+      if (existingId) {
+        appState.plans = appState.plans.map((p) => (p.id === id ? planObj : p));
+      } else {
+        appState.plans.push(planObj);
+      }
+
+      closeModal();
+      persistState();
+      renderApp();
+      showToast('Workout plan saved.');
+    }
+
+    function openReadinessModal() {
+      const todayStr = getTodayISO();
+      const cur = appState.readinessLogs.find((r) => r.date === todayStr) || { sleep: 8, energy: 7, soreness: 3, pain: 'none' };
+
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="bg-[#0F0C1B] border border-white/15 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+              <div>
+                <h3 class="font-display text-2xl font-bold text-white uppercase">DAILY READINESS CHECK</h3>
+                <p class="text-xs text-zinc-400">Monitor sleep, soreness, and pain before training.</p>
+              </div>
+              <button onclick="closeModal()" class="p-1.5 rounded-lg bg-white/5 text-zinc-400 hover:text-white">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <form onsubmit="submitReadinessModalForm(event)" class="space-y-4 text-xs">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">DATE</label>
+                  <input id="rd-date" type="date" value="${todayStr}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" required />
+                </div>
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">SLEEP (HOURS)</label>
+                  <input id="rd-sleep" type="number" step="0.5" min="0" max="24" value="${cur.sleep}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" required />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">ENERGY (1-10)</label>
+                  <input id="rd-energy" type="number" min="1" max="10" value="${cur.energy}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" />
+                </div>
+                <div>
+                  <label class="block font-mono text-zinc-400 mb-1">SORENESS (1-10)</label>
+                  <input id="rd-soreness" type="number" min="1" max="10" value="${cur.soreness}" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-mono text-zinc-400 mb-1">PAIN OR DISCOMFORT</label>
+                <select id="rd-pain" class="w-full px-3 py-2 rounded-lg bg-[#06050A] border border-white/15 text-white">
+                  <option value="none" ${cur.pain === 'none' ? 'selected' : ''}>None — Feeling normal</option>
+                  <option value="mild" ${cur.pain === 'mild' ? 'selected' : ''}>Mild tightness / minor ache</option>
+                  <option value="moderate" ${cur.pain === 'moderate' ? 'selected' : ''}>Moderate pain — affects stride</option>
+                  <option value="severe" ${cur.pain === 'severe' ? 'selected' : ''}>Severe / sharp pain or illness</option>
+                </select>
+              </div>
+
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-white/5 text-zinc-300 font-mono">Cancel</button>
+                <button type="submit" class="px-5 py-2 rounded-lg bg-gradient-to-r from-[#FAFF00] to-[#FF6B00] text-black font-mono font-bold">Save Check-In</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function submitReadinessModalForm(e) {
+      e.preventDefault();
+      const date = document.getElementById('rd-date').value;
+      const entry = {
+        date,
+        sleep: Number(document.getElementById('rd-sleep').value) || 0,
+        energy: Number(document.getElementById('rd-energy').value) || 7,
+        soreness: Number(document.getElementById('rd-soreness').value) || 3,
+        pain: document.getElementById('rd-pain').value
+      };
+      appState.readinessLogs = [entry, ...appState.readinessLogs.filter((r) => r.date !== date)];
+      closeModal();
+      persistState();
+      renderApp();
+      showToast('Readiness logged.');
+    }
+
+    function openResetConfirmModal() {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="bg-[#0F0C1B] border border-[#FF007F]/45 rounded-2xl max-w-md w-full p-6 space-y-4">
+            <h3 class="font-display text-2xl font-bold text-white uppercase">CLEAR ALL LOCAL DATA?</h3>
+            <p class="text-xs text-zinc-400">This will remove all locally stored workouts, planner sessions, meal logs, and sleep records on this device.</p>
+            <div class="flex justify-end gap-2 pt-2">
+              <button onclick="closeModal()" class="px-4 py-2 rounded-lg bg-white/5 text-zinc-300 text-xs font-mono">Cancel</button>
+              <button onclick="confirmClearAllLocalData()" class="px-4 py-2 rounded-lg bg-[#FF007F] text-white text-xs font-mono font-bold">Clear Everything</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmClearAllLocalData() {
+      appState.logs = [];
+      appState.plans = [];
+      appState.readinessLogs = [];
+      appState.wellnessLogs = [];
+      appState.siteSettings = { ...DEFAULT_SETTINGS };
+      closeModal();
+      persistState(false);
+      renderApp();
+      showToast('Cleared to blank slate.');
+    }
+
+    // =========================================================================
+    // MAIN RENDER LOOP
+    // =========================================================================
+    function renderApp() {
+      applyBrandingAndChrome();
+      const container = document.getElementById('main-view-container');
+
+      switch (appState.activeTab) {
+        case 'dashboard':
+          container.innerHTML = renderDashboardView();
+          break;
+        case 'planner':
+          container.innerHTML = renderPlannerView();
+          break;
+        case 'log':
+          container.innerHTML = renderLogRunView();
+          break;
+        case 'cycling':
+          container.innerHTML = renderCyclingView();
+          break;
+        case 'strength':
+          container.innerHTML = renderStrengthView();
+          break;
+        case 'meals':
+          container.innerHTML = renderMealsView();
+          break;
+        case 'sleep':
+          container.innerHTML = renderSleepView();
+          break;
+        case 'analytics':
+          container.innerHTML = renderAnalyticsView();
+          break;
+        case 'intervals':
+          container.innerHTML = renderIntervalsView();
+          break;
+        case 'reports':
+          container.innerHTML = renderMonthlyReportsView();
+          break;
+        case 'settings':
+          container.innerHTML = renderSettingsView();
+          break;
+        default:
+          container.innerHTML = renderDashboardView();
+      }
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedState();
+      renderApp();
+      playIntroSequence(false);
+    });
+  </script>
+</body>
+</html>
