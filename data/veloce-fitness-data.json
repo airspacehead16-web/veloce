@@ -1,6 +1,6 @@
 {
   "app": "VELOCE",
-  "updatedAt": "2026-12-11T06:39:53.307Z",
+  "updatedAt": "2026-12-11T06:42:18.473Z",
   "siteSettings": {
     "siteTitle": "VELOCE",
     "tagline": "WORKOUT, MEALS & SLEEP TRACKER",
@@ -15,7 +15,21 @@
     "dailySleepGoal": 0
   },
   "logs": [],
-  "plans": [],
+  "plans": [
+    {
+      "id": "plan_1796971322752_a7zj",
+      "date": "2026-12-11",
+      "category": "tempo",
+      "title": "6km evening run",
+      "plannedDistance": 6,
+      "plannedDuration": 38,
+      "targetPace": "6:15",
+      "warmUp": "",
+      "mainWorkout": "",
+      "coolDown": "",
+      "completed": false
+    }
+  ],
   "readinessLogs": [],
   "wellnessLogs": [
     {
