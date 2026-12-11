@@ -1,6 +1,6 @@
 {
   "app": "VELOCE",
-  "updatedAt": "2026-12-11T10:57:13.088Z",
+  "updatedAt": "2026-12-11T16:51:23.541Z",
   "siteSettings": {
     "siteTitle": "VELOCE",
     "tagline": "WORKOUT, MEALS & SLEEP TRACKER",
@@ -17,6 +17,63 @@
     "dailyCalorieGoal": 0
   },
   "logs": [
+    {
+      "id": "log_1797007879468_cfbe",
+      "date": "2026-12-11",
+      "category": "easy",
+      "title": "Evening run",
+      "distanceKm": 2.23,
+      "durationMin": 14,
+      "avgPace": "6:17",
+      "elevationGain": 0,
+      "avgHr": 171,
+      "rpe": 4,
+      "vo2Max": 50,
+      "notes": ""
+    },
+    {
+      "id": "log_1796996797747_y52r",
+      "date": "2026-12-11",
+      "category": "long",
+      "title": "Evening Run",
+      "distanceKm": 4.2,
+      "durationMin": 27,
+      "avgPace": "--",
+      "avgHr": 0,
+      "rpe": 6,
+      "elevationGain": 0,
+      "cyclingDurationMin": 0,
+      "cyclingDistanceKm": 0,
+      "notes": "Completed planned session:"
+    },
+    {
+      "id": "log_1797007816029_i2du",
+      "date": "2026-12-08",
+      "category": "intervals",
+      "title": "Evening run",
+      "distanceKm": 0.65,
+      "durationMin": 4,
+      "avgPace": "6:09",
+      "elevationGain": 0,
+      "avgHr": 159,
+      "rpe": 6,
+      "vo2Max": 50,
+      "notes": ""
+    },
+    {
+      "id": "log_1797007769391_mir5",
+      "date": "2026-12-08",
+      "category": "easy",
+      "title": "Evening run",
+      "distanceKm": 1.01,
+      "durationMin": 6.5,
+      "avgPace": "6:26",
+      "elevationGain": 0,
+      "avgHr": 146,
+      "rpe": 4,
+      "vo2Max": 51,
+      "notes": ""
+    },
     {
       "id": "log_1796986622808_8huq",
       "date": "2026-12-06",
@@ -312,7 +369,34 @@
       "notes": ""
     }
   ],
-  "plans": [],
+  "plans": [
+    {
+      "id": "plan_1796991331259_6q4x",
+      "date": "2026-12-11",
+      "category": "long",
+      "title": "Evening Run",
+      "plannedDistance": 4.2,
+      "plannedDuration": 27,
+      "targetPace": "--",
+      "warmUp": "",
+      "mainWorkout": "",
+      "coolDown": "",
+      "completed": true
+    },
+    {
+      "id": "plan_1796991376403_ktsz",
+      "date": "2026-12-13",
+      "category": "long",
+      "title": "Evening Run",
+      "plannedDistance": 9,
+      "plannedDuration": 55,
+      "targetPace": "",
+      "warmUp": "",
+      "mainWorkout": "",
+      "coolDown": "",
+      "completed": false
+    }
+  ],
   "readinessLogs": [],
   "wellnessLogs": [
     {
