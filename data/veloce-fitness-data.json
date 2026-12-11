@@ -1,6 +1,6 @@
 {
   "app": "VELOCE",
-  "updatedAt": "2026-12-11T10:12:03.307Z",
+  "updatedAt": "2026-12-11T10:16:28.582Z",
   "siteSettings": {
     "siteTitle": "VELOCE",
     "tagline": "WORKOUT, MEALS & SLEEP TRACKER",
@@ -17,6 +17,76 @@
     "dailyCalorieGoal": 0
   },
   "logs": [
+    {
+      "id": "log_1796984184860_1ehc",
+      "date": "2026-11-28",
+      "category": "long",
+      "title": "Evening run",
+      "distanceKm": 4,
+      "durationMin": 24,
+      "avgPace": "6:00",
+      "elevationGain": 0,
+      "avgHr": 176,
+      "rpe": 5,
+      "vo2Max": 51,
+      "notes": ""
+    },
+    {
+      "id": "log_1796984134854_uii1",
+      "date": "2026-11-25",
+      "category": "easy",
+      "title": "Evening run",
+      "distanceKm": 1.04,
+      "durationMin": 6.5,
+      "avgPace": "6:15",
+      "elevationGain": 0,
+      "avgHr": 170,
+      "rpe": 3,
+      "vo2Max": 51,
+      "notes": ""
+    },
+    {
+      "id": "log_1796984087793_i7kg",
+      "date": "2026-11-25",
+      "category": "easy",
+      "title": "Evening run",
+      "distanceKm": 1.14,
+      "durationMin": 6.5,
+      "avgPace": "5:42",
+      "elevationGain": 0,
+      "avgHr": 0,
+      "rpe": 6,
+      "vo2Max": 51,
+      "notes": ""
+    },
+    {
+      "id": "log_1796984036211_vjab",
+      "date": "2026-11-24",
+      "category": "tempo",
+      "title": "Evening run",
+      "distanceKm": 1.02,
+      "durationMin": 5.5,
+      "avgPace": "5:24",
+      "elevationGain": 0,
+      "avgHr": 140,
+      "rpe": 6,
+      "vo2Max": 51,
+      "notes": ""
+    },
+    {
+      "id": "log_1796983967883_ftnv",
+      "date": "2026-11-23",
+      "category": "intervals",
+      "title": "Evening run",
+      "distanceKm": 1,
+      "durationMin": 7,
+      "avgPace": "7:00",
+      "elevationGain": 0,
+      "avgHr": 117,
+      "rpe": 6,
+      "vo2Max": 51,
+      "notes": ""
+    },
     {
       "id": "log_1796983904375_wfa0",
       "date": "2026-11-22",
