@@ -1,6 +1,6 @@
 {
   "app": "VELOCE",
-  "updatedAt": "2026-12-11T16:51:23.541Z",
+  "updatedAt": "2026-12-11T16:53:21.233Z",
   "siteSettings": {
     "siteTitle": "VELOCE",
     "tagline": "WORKOUT, MEALS & SLEEP TRACKER",
@@ -18,20 +18,6 @@
   },
   "logs": [
     {
-      "id": "log_1797007879468_cfbe",
-      "date": "2026-12-11",
-      "category": "easy",
-      "title": "Evening run",
-      "distanceKm": 2.23,
-      "durationMin": 14,
-      "avgPace": "6:17",
-      "elevationGain": 0,
-      "avgHr": 171,
-      "rpe": 4,
-      "vo2Max": 50,
-      "notes": ""
-    },
-    {
       "id": "log_1796996797747_y52r",
       "date": "2026-12-11",
       "category": "long",
@@ -45,6 +31,20 @@
       "cyclingDurationMin": 0,
       "cyclingDistanceKm": 0,
       "notes": "Completed planned session:"
+    },
+    {
+      "id": "log_1797007879468_cfbe",
+      "date": "2026-12-10",
+      "category": "easy",
+      "title": "Evening run",
+      "distanceKm": 2.23,
+      "durationMin": 14,
+      "avgPace": "6:17",
+      "elevationGain": 0,
+      "avgHr": 171,
+      "rpe": 4,
+      "vo2Max": 50,
+      "notes": ""
     },
     {
       "id": "log_1797007816029_i2du",
